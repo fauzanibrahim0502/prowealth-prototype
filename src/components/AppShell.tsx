@@ -119,14 +119,13 @@ function TopBar() {
 }
 
 /** First letter in the script face, like "Form Add New Customer" in ProWealth. */
-export function PageBanner({ title, subtitle }: { title: string; subtitle: string }) {
+export function PageBanner({ title }: { title: string }) {
   return (
     <header className="banner relative h-68 px-8 pt-20">
       <h1 className="text-2xl font-normal tracking-tight text-text">
         <span className="font-script text-4xl font-normal">{title[0]}</span>
         {title.slice(1)}
       </h1>
-      <p className="mt-1 text-sm text-quiet">{subtitle}</p>
     </header>
   )
 }
@@ -158,7 +157,7 @@ export function SimRibbon() {
 export function Page({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <>
-      <PageBanner title="Family Customer View" subtitle="Lihat satu keluarga nasabah Private, bukan satu nasabah saja" />
+      <PageBanner title="Family Customer View" />
       <section className={cn("relative mx-8 -mt-20 mb-8 rounded-lg bg-card p-8 shadow-card", className)}>{children}</section>
     </>
   )
