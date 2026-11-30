@@ -1,8 +1,9 @@
 import { useState, type KeyboardEvent, type ReactNode } from "react"
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router"
-import { ArrowLeft, Check, Info, ShieldAlert } from "lucide-react"
+import { ArrowLeft, Check, Info } from "lucide-react"
 import { buildFamily, findCustomer, isStale, lookup, LOOKUP_MESSAGES, type Family } from "@/lib/family"
 import { currentData, isSimulated, setSimulated } from "@/lib/data"
+import type { Consent } from "@/data/types"
 import { date, initials, maskCif, maskKK } from "@/lib/format"
 import { cn } from "@/lib/cn"
 import { Page } from "@/components/AppShell"
@@ -77,7 +78,7 @@ function Identity({ f }: { f: Family }) {
       <div className="flex flex-col gap-1 text-right text-sm text-quiet">
         <span>Data CPS per <span className="font-semibold text-text">{date(a.cpsAsOf)}</span></span>
         <span>Hubungan keluarga diperbarui <span className="font-semibold text-text">{date(f.link.refreshedAt)}</span></span>
-        <span>Persetujuan nasabah: <Chip tone={f.link.consent.status === "Ada" ? "ok" : "warn"}>{f.link.consent.status}</Chip></span>
+        <span>Persetujuan nasabah: <Chip tone={CONSENT[f.link.consent.status][1]}>{CONSENT[f.link.consent.status][0]}</Chip></span>
       </div>
     </div>
   )
@@ -102,36 +103,17 @@ function Notice({ dari, f }: { dari?: string; f: Family }) {
   )
 }
 
-const PRIVACY_KEY = "fcv-privacy-seen"
-function PrivacyBanner() {
-  const [show, setShow] = useState(() => {
-    try {
-      return !sessionStorage.getItem(PRIVACY_KEY)
-    } catch {
-      return true
-    }
-  })
-  if (!show) return null
-  const close = () => {
-    try {
-      sessionStorage.setItem(PRIVACY_KEY, "1")
-    } catch {}
-    setShow(false)
-  }
-  return (
-    <div className="flex items-center gap-3 rounded-md border border-warn/40 bg-warn-soft px-4 py-3 text-sm">
-      <ShieldAlert className="size-5 shrink-0 text-warn" aria-hidden />
-      <p className="flex-1">Data keluarga adalah data pribadi. Gunakan hanya untuk layanan nasabah (UU Pelindungan Data Pribadi).</p>
-      <Button variant="quiet" size="sm" onClick={close}>Mengerti</Button>
-    </div>
-  )
+/** Display wording for the consent states. The data keeps the short codes. */
+const CONSENT: Record<Consent, [string, "ok" | "warn" | "danger"]> = {
+  Ada: ["Disetujui", "ok"],
+  "Belum ada": ["Menunggu persetujuan", "warn"],
+  Ditarik: ["Dicabut", "danger"],
 }
 
 function FamilyBody({ f, dari, open }: { f: Family; dari?: string; open: (i: number) => void }) {
   if (f.state !== "ok") return <EmptyFamily state={f.state} />
   return (
     <div className="flex flex-col gap-8">
-      <PrivacyBanner />
       <SummaryStrip family={f} />
       <FamilyTree family={f} highlight={dari} onOpen={open} />
       <MemberTable family={f} highlight={dari} onOpen={open} />
