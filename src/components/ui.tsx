@@ -16,11 +16,11 @@ const tones = {
 } as const
 export type Tone = keyof typeof tones
 
-export function Chip({ tone = "slate", wrap, className, ...props }: ComponentProps<"span"> & { tone?: Tone; wrap?: boolean }) {
+export function Chip({ tone = "slate", className, ...props }: ComponentProps<"span"> & { tone?: Tone }) {
   return (
     <span
       data-slot="chip"
-      className={cn("inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold", !wrap && "whitespace-nowrap", tones[tone], className)}
+      className={cn("inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-semibold", tones[tone], className)}
       {...props}
     />
   )

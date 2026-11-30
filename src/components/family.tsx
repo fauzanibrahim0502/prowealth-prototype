@@ -1,6 +1,7 @@
 import { useEffect, useRef } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import type { Family, Member } from "@/lib/family"
+import type { Relation } from "@/data/types"
 import { findCustomer, isMinor, isStale } from "@/lib/family"
 import { maskCif, rp, rpFull } from "@/lib/format"
 import { cn } from "@/lib/cn"
@@ -13,9 +14,9 @@ export function SummaryStrip({ family: f }: { family: Family }) {
   const others = f.members.length - 1
   const seg = (s: string) => f.members.filter((m) => m.customer.segment === s).length
   return (
-    <dl className="flex flex-wrap gap-x-10 gap-y-4">
+    <dl className="flex flex-wrap gap-x-12 gap-y-4">
       <div>
-        <dt className="flex items-center gap-1 text-sm text-quiet">
+        <dt className="flex h-6 items-center gap-1 text-sm text-quiet">
           Anggota keluarga terhubung
           <InfoTip label="Anggota keluarga terhubung">
             <p>Data mencakup anggota dalam satu KK yang telah menjadi nasabah BRI pada segmen Private, Prioritas, dan Non LNP.</p>
@@ -23,21 +24,21 @@ export function SummaryStrip({ family: f }: { family: Family }) {
             <p>Setiap akses ke data keluarga tercatat dalam log sistem.</p>
           </InfoTip>
         </dt>
-        <dd className="mt-1 text-xl font-semibold">
+        <dd className="mt-1 flex h-8 items-baseline gap-1 text-xl font-semibold">
           <span className="num">{others}</span> anggota <span className="text-base font-normal text-quiet">· {f.members.length} orang termasuk UBO</span>
         </dd>
       </div>
       <div>
-        <dt className="text-sm text-quiet">Sebaran segmen</dt>
-        <dd className="num mt-2 flex gap-2">
+        <dt className="flex h-6 items-center text-sm text-quiet">Sebaran segmen</dt>
+        <dd className="num mt-1 flex h-8 items-center gap-2">
           {seg("Private") > 0 && <Chip tone="gold">{seg("Private")} Private</Chip>}
           {seg("Prioritas") > 0 && <Chip tone="blue">{seg("Prioritas")} Prioritas</Chip>}
           {seg("Non LNP") > 0 && <Chip>{seg("Non LNP")} Non LNP</Chip>}
         </dd>
       </div>
       <div>
-        <dt className="text-sm text-quiet">Total dana keluarga</dt>
-        <dd className="mt-1 text-xl font-semibold">
+        <dt className="flex h-6 items-center text-sm text-quiet">Total dana keluarga</dt>
+        <dd className="mt-1 flex h-8 items-center text-xl font-semibold">
           <Money value={rp(f.total)} full={rpFull(f.total)} />
         </dd>
       </div>
@@ -57,9 +58,9 @@ function Node({ m, highlight, onOpen, anchor }: { m: Member; highlight?: boolean
         highlight && "ring-2 ring-accent ring-offset-2 ring-offset-card",
       )}
     >
-      <span className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
+      <span className="flex items-start justify-between gap-2">
         <span className="min-w-0 text-base font-semibold break-words">{c.name}</span>
-        {anchor ? <Chip tone="navy">UBO</Chip> : <Chip tone="outline" className="transition-colors duration-150 group-hover:text-accent group-hover:ring-accent group-focus-visible:text-accent group-focus-visible:ring-accent">{m.label}</Chip>}
+        {anchor ? <Chip tone="navy" className="shrink-0">UBO</Chip> : <Chip tone="outline" className="shrink-0 transition-colors duration-150 group-hover:text-accent group-hover:ring-accent group-focus-visible:text-accent group-focus-visible:ring-accent">{m.label}</Chip>}
       </span>
       <span className="text-lg leading-tight font-semibold">
         <Money value={rp(m.total)} full={rpFull(m.total)} />
@@ -68,7 +69,7 @@ function Node({ m, highlight, onOpen, anchor }: { m: Member; highlight?: boolean
         <SegmentChip segment={c.segment} />
         {c.status !== "Aktif" && <StatusChip status={c.status} />}
         {isMinor(c) && <Chip tone="warn">Di bawah umur</Chip>}
-        {isStale(c) && <Chip tone="warn" wrap>Data belum diperbarui</Chip>}
+        {isStale(c) && <Chip tone="warn">Belum diperbarui</Chip>}
         {highlight && <Chip tone="blue">Dicari</Chip>}
       </span>
       {guardian && <span className="text-xs text-quiet">Wali: {guardian.name}</span>}
@@ -79,47 +80,27 @@ function Node({ m, highlight, onOpen, anchor }: { m: Member; highlight?: boolean
 const RELATION_ORDER = ["Pasangan", "Anak", "Orang tua", "Saudara", "Lainnya"] as const
 
 /**
- * Anchor on top, one column per relation below, members stacked in their column.
- * Columns are at most 15rem and shrink to fit. A relation with more than two people gets two sub-columns
- * when its column is wide enough, so 1 or 9 members keep the same proportions (max 10 people per KK).
- * Each card names its exact role (Istri, Putra, Ibu, Kakak…) in its top-right chip.
+ * UBO on top, a stem and one bus line, then every member in one wrapping grid of equal cards, ordered by
+ * relation. Each card names its exact role in its chip, so no grouping columns are needed and the layout
+ * stays even at any width (max 10 people per KK).
  */
 export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; highlight?: string; onOpen: (i: number) => void }) {
   const anchor = f.members[0]
-  const columns = RELATION_ORDER.map((r) => ({
-    relation: r,
-    people: f.members.map((m, i) => ({ m, i })).filter(({ m }) => m.relation === r),
-  })).filter((c) => c.people.length)
-  const last = columns.length - 1
+  const members = f.members
+    .map((m, i) => ({ m, i }))
+    .slice(1)
+    .sort((a, b) => RELATION_ORDER.indexOf(a.m.relation as Relation) - RELATION_ORDER.indexOf(b.m.relation as Relation) || a.i - b.i)
   return (
     <div className="flex flex-col items-center">
       <div className="w-72">
         <Node m={anchor} anchor highlight={highlight === anchor.customer.cif} onOpen={() => onOpen(0)} />
       </div>
-      <span className="h-6 w-px bg-field" aria-hidden />
-      <ul
-        className="grid w-full justify-center gap-6"
-        style={{ gridTemplateColumns: columns.map((c) => `minmax(0, ${c.people.length > 2 ? 30 : 15}rem)`).join(" ") }}
-      >
-        {columns.map((col, ci) => (
-          <li key={col.relation} className="@container relative flex min-w-0 flex-col gap-3 pt-6">
-            {/* bus: from this column's center to its neighbours, bridging half the gap on each side */}
-            {columns.length > 1 && (
-              <span
-                aria-hidden
-                className={cn(
-                  "absolute top-0 h-px bg-field",
-                  ci === 0 ? "left-1/2" : "-left-3",
-                  ci === last ? "right-1/2" : "-right-3",
-                )}
-              />
-            )}
-            <span aria-hidden className="absolute top-0 left-1/2 h-6 w-px bg-field" />
-            <div className={cn("grid gap-3", col.people.length > 2 && "@min-[26rem]:grid-cols-2")}>
-              {col.people.map(({ m, i }) => (
-                <Node key={m.customer.cif} m={m} highlight={highlight === m.customer.cif} onOpen={() => onOpen(i)} />
-              ))}
-            </div>
+      <span className="h-5 w-px bg-field" aria-hidden />
+      <span className="h-px w-full bg-field" aria-hidden />
+      <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-3 pt-5">
+        {members.map(({ m, i }) => (
+          <li key={m.customer.cif} className="flex">
+            <Node m={m} highlight={highlight === m.customer.cif} onOpen={() => onOpen(i)} />
           </li>
         ))}
       </ul>
