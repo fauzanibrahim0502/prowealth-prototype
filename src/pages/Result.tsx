@@ -56,7 +56,7 @@ function Identity({ f }: { f: Family }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <h2 className="text-3xl font-semibold tracking-tight">{a.name}</h2>
+        <h2 className="heading-1">{a.name}</h2>
         <div className="flex flex-wrap items-center gap-2">
           <SegmentChip segment={a.segment} />
           <Tip tip="Nasabah Private dengan dana terbesar di KK ini. Dipilih otomatis oleh sistem." focusable>
@@ -192,7 +192,7 @@ export function Result() {
 function NotFound({ message }: { message: string }) {
   return (
     <Page className="flex flex-col items-start gap-4">
-      <h2 className="text-lg font-semibold">Data keluarga tidak dapat ditampilkan</h2>
+      <h2 className="heading-2">Data keluarga tidak dapat ditampilkan</h2>
       <p className="max-w-prose text-quiet">{message}</p>
       <Link to="/family-customer-view" className="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
         <ArrowLeft className="size-4" aria-hidden /> Kembali ke pencarian

@@ -243,7 +243,7 @@ export function EmptyFamily({ state }: { state: keyof typeof empty }) {
   const [title, body] = empty[state]
   return (
     <div className="rounded-md bg-sunken px-8 py-10">
-      <h3 className="text-lg font-semibold">{title}</h3>
+      <h3 className="heading-2">{title}</h3>
       <p className="mt-2 max-w-prose text-quiet">{body}</p>
     </div>
   )
@@ -274,7 +274,7 @@ export function MemberDrawer({ family: f, index, onChange }: { family: Family; i
           <div className="flex items-center gap-3 border-b border-line px-8 py-5">
             <div className="flex-1">
               <p className="text-sm text-quiet">{relationLabel(m)}</p>
-              <h2 id="drawer-title" tabIndex={-1} autoFocus className="text-xl font-semibold outline-none">CPS {m.customer.name}</h2>
+              <h2 id="drawer-title" tabIndex={-1} autoFocus className="heading-2 outline-none">CPS {m.customer.name}</h2>
             </div>
             <span className="num text-sm text-quiet">{index! + 1} dari {n}</span>
             <Button variant="quiet" size="icon" aria-label="Anggota sebelumnya" onClick={() => onChange((index! - 1 + n) % n)}>

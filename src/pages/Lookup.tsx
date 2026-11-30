@@ -120,7 +120,7 @@ export function Lookup() {
         <div className="flex flex-wrap gap-10">
           <form onSubmit={submit} noValidate className="flex min-w-0 flex-1 basis-xl flex-col gap-6">
             <div>
-              <h2 className="flex items-center gap-1 text-lg font-semibold">
+              <h2 className="heading-2 flex items-center gap-1">
                 Pencarian nasabah
                 <InfoTip label="Pencarian nasabah">
                   <p>Masukkan Nomor Kartu Keluarga dan CIF nasabah untuk menampilkan profil serta data keluarganya.</p>
@@ -163,7 +163,7 @@ export function Lookup() {
           </form>
 
           <aside className="w-80 shrink-0 self-start rounded-md bg-sunken p-5">
-            <h2 className="flex items-center gap-1 text-sm font-semibold">
+            <h2 className="heading-3 flex items-center gap-1">
               Data simulasi
               <InfoTip label="Data simulasi">
                 <p>Data fiktif untuk demonstrasi. Pilih salah satu untuk mengisi formulir.</p>

@@ -54,7 +54,7 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
 
       <div className="overflow-x-auto">
         <table className="w-full text-sm">
-          <caption className="mb-2 text-left text-sm font-semibold">Matriks konsolidasi</caption>
+          <caption className="heading-2 mb-3 text-left">Matriks konsolidasi</caption>
           <thead>
             <tr className="border-b border-line text-left text-quiet">
               <th className="py-2 font-normal">Produk</th>
@@ -109,7 +109,7 @@ function Offers({ family: f }: { family: Family }) {
   const list = offers(f)
   return (
     <section className="flex flex-col gap-3">
-      <h3 className="flex items-center gap-1 text-sm font-semibold">
+      <h3 className="heading-2 flex items-center gap-1">
         Peluang penawaran produk investasi
         <InfoTip label="Peluang penawaran produk investasi">
           <p>Produk reksadana dan obligasi yang belum dimiliki setiap anggota. Bersifat indikatif dan perlu disesuaikan dengan profil risiko nasabah.</p>

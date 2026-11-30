@@ -45,7 +45,7 @@ function Sheet({ r }: { r: Report }) {
       <header className="flex items-start justify-between border-b border-line pb-6">
         <div>
           <p className="text-sm text-quiet">{r.title}</p>
-          <h1 className="mt-1 text-3xl font-semibold tracking-tight">{r.name}</h1>
+          <h1 className="heading-1 mt-1">{r.name}</h1>
           <p className="mt-1 text-sm text-quiet">{r.subtitle}</p>
         </div>
         <div className="text-right text-sm text-quiet">
@@ -64,7 +64,7 @@ function Sheet({ r }: { r: Report }) {
       </section>
 
       <section className="flex flex-col gap-6">
-        <h2 className="text-lg font-semibold">Komposisi produk</h2>
+        <h2 className="heading-2">Komposisi produk</h2>
         <div className="flex items-center gap-12">
           <Donut rows={slices} total={r.total} active={null} setActive={() => {}} />
           <table className="flex-1 text-sm">

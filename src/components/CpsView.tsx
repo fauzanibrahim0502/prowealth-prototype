@@ -119,8 +119,8 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
   const slices = rows.map(({ p, v }) => ({ key: p, label: productLabel(p), v, color: CATEGORICAL[PRODUCTS.indexOf(p)] }))
   return (
     <section className="flex flex-col gap-3">
-      <div className="flex items-center justify-between gap-4">
-        <h3 className="text-sm font-semibold">Komposisi produk</h3>
+      <div className="flex min-h-10 items-center justify-between gap-4">
+        <h3 className="heading-2">Komposisi produk</h3>
         <ModeSwitch mode={mode} setMode={setMode} label="Tampilan komposisi" />
       </div>
       {mode === "bar" ? (
@@ -186,7 +186,7 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
       )}
       {mode === "pie" && open && (
         <div className="border-l-2 border-accent pl-4">
-          <p className="mb-1 text-sm font-semibold">{productLabel(open)}</p>
+          <h4 className="heading-3 mb-1">{productLabel(open)}</h4>
           {detail(open)}
         </div>
       )}
@@ -204,7 +204,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
       {!compact && (
         <div className="flex flex-col gap-2">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-sm font-semibold">Customer Portfolio Statement</span>
+            <span className="heading-3">Customer Portfolio Statement</span>
             <SegmentChip segment={c.segment} />
             <StatusChip status={c.status} />
             {isMinor(c) && <Chip tone="warn">Di bawah umur</Chip>}
@@ -234,7 +234,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
         <Composition products={s.products} total={s.total} accounts={c.accounts} />
 
         <section className="flex flex-col gap-3">
-          <h3 className="flex items-center gap-1 text-sm font-semibold">
+          <h3 className="heading-2 flex min-h-10 items-center gap-1">
             Daftar rekening dan produk
             <InfoTip label="Daftar rekening dan produk">
               <p>CPS ini menampilkan portofolio individu. Data keluarga tersedia pada tab Family Linked dan Family Portfolio.</p>
