@@ -97,9 +97,9 @@ function Sidebar() {
 function TopBar() {
   const toast = useToast()
   const placeholder = () => toast("Menu ini berada di luar scope simulasi")
-  const iconBtn = "grid size-10 place-items-center rounded-sm text-text hover:bg-sunken"
+  const iconBtn = "grid size-10 place-items-center rounded-full text-text hover:bg-sunken"
   return (
-    <div className="no-print absolute top-4 right-6 z-(--z-topbar) flex items-center gap-1 rounded-md bg-card/95 p-1 shadow-card">
+    <div className="no-print absolute top-4 right-6 z-(--z-topbar) flex items-center gap-1.5 rounded-full bg-card/95 p-1.5 pl-2 shadow-card">
       <button className={iconBtn} onClick={placeholder} aria-label="Tema">
         <Sun className="size-5" />
       </button>
