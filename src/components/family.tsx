@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import type { Family, Member } from "@/lib/family"
 import type { Relation } from "@/data/types"
@@ -78,11 +78,40 @@ function Node({ m, highlight, onOpen, anchor }: { m: Member; highlight?: boolean
 }
 
 const RELATION_ORDER = ["Pasangan", "Anak", "Orang tua", "Saudara", "Lainnya"] as const
+const CARD_MIN = 200 // px, smallest card that still fits a long name next to its relation chip
+const CARD_MAX = 240 // px, so a small family does not stretch into wide empty cards
+const GAP = 12
+const ROW_GAP = 20
+const RAIL = 20 // px gutter on the left for the rail that joins wrapped rows
+
+/** Cards per row and card width for the measured width. Rows are balanced, so the last row is never a lone card. */
+function useLayout(n: number) {
+  const ref = useRef<HTMLDivElement>(null)
+  const [layout, setLayout] = useState({ perRow: n, card: CARD_MAX })
+  useLayoutEffect(() => {
+    const el = ref.current
+    if (!el) return
+    const measure = () => {
+      const w = el.clientWidth
+      const oneRow = n * CARD_MIN + (n - 1) * GAP <= w
+      const room = oneRow ? w : w - RAIL
+      const fit = Math.max(1, Math.floor((room + GAP) / (CARD_MIN + GAP)))
+      const perRow = Math.ceil(n / Math.ceil(n / Math.min(fit, n)))
+      const card = Math.min(CARD_MAX, Math.floor((room - (perRow - 1) * GAP) / perRow))
+      setLayout({ perRow, card })
+    }
+    measure()
+    const ro = new ResizeObserver(measure)
+    ro.observe(el)
+    return () => ro.disconnect()
+  }, [n])
+  return { ref, ...layout }
+}
 
 /**
- * UBO on top, a stem and one bus line, then every member in one wrapping grid of equal cards, ordered by
- * relation. Each card names its exact role in its chip, so no grouping columns are needed and the layout
- * stays even at any width (max 10 people per KK).
+ * UBO on top with a stem into the first row's line. Each card hangs from its row's line by a short tick.
+ * Wrapped rows join the first through a rail on the left. The block is centred under the UBO.
+ * Members are ordered by relation, and each card names its exact role in its chip (max 10 people per KK).
  */
 export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; highlight?: string; onOpen: (i: number) => void }) {
   const anchor = f.members[0]
@@ -90,20 +119,43 @@ export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; h
     .map((m, i) => ({ m, i }))
     .slice(1)
     .sort((a, b) => RELATION_ORDER.indexOf(a.m.relation as Relation) - RELATION_ORDER.indexOf(b.m.relation as Relation) || a.i - b.i)
+  const { ref, perRow, card } = useLayout(members.length)
+  const rows = Array.from({ length: Math.ceil(members.length / perRow) }, (_, r) => members.slice(r * perRow, (r + 1) * perRow))
+  const wrapped = rows.length > 1
+  const rail = wrapped ? RAIL : 0
+  const centre = (k: number) => rail + k * (card + GAP) + card / 2 // x of card k inside the block
+  const line = "bg-field"
+
   return (
     <div className="flex flex-col items-center">
       <div className="w-72">
         <Node m={anchor} anchor highlight={highlight === anchor.customer.cif} onOpen={() => onOpen(0)} />
       </div>
-      <span className="h-5 w-px bg-field" aria-hidden />
-      <span className="h-px w-full bg-field" aria-hidden />
-      <ul className="grid w-full grid-cols-[repeat(auto-fill,minmax(13.5rem,1fr))] gap-3 pt-5">
-        {members.map(({ m, i }) => (
-          <li key={m.customer.cif} className="flex">
-            <Node m={m} highlight={highlight === m.customer.cif} onOpen={() => onOpen(i)} />
-          </li>
-        ))}
-      </ul>
+      <span className={cn("h-5 w-px", line)} aria-hidden />
+      <div ref={ref} className="flex w-full justify-center">
+        <ul className="flex flex-col" style={{ gap: ROW_GAP, width: rail + perRow * card + (perRow - 1) * GAP }}>
+          {rows.map((row, r) => (
+            <li key={r} className="relative flex pt-4" style={{ gap: GAP, paddingLeft: rail }}>
+              {/* row line: from the rail (or the first card) to the last card in the row */}
+              <span
+                aria-hidden
+                className={cn("absolute top-0 h-px", line)}
+                style={{ left: wrapped ? 0 : centre(0), width: centre(row.length - 1) - (wrapped ? 0 : centre(0)) }}
+              />
+              {/* rail down to the next row's line */}
+              {wrapped && r < rows.length - 1 && (
+                <span aria-hidden className={cn("absolute top-0 left-0 w-px", line)} style={{ bottom: -ROW_GAP }} />
+              )}
+              {row.map(({ m, i }) => (
+                <div key={m.customer.cif} className="relative flex" style={{ width: card }}>
+                  <span aria-hidden className={cn("absolute -top-4 left-1/2 h-4 w-px", line)} />
+                  <Node m={m} highlight={highlight === m.customer.cif} onOpen={() => onOpen(i)} />
+                </div>
+              ))}
+            </li>
+          ))}
+        </ul>
+      </div>
     </div>
   )
 }
