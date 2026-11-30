@@ -237,7 +237,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
           <h3 className="flex items-center gap-1 text-sm font-semibold">
             Daftar rekening dan produk
             <InfoTip label="Daftar rekening dan produk">
-              <p>CPS ini menampilkan portofolio individu. Portofolio keluarga tersedia pada tab Family Linked dan Family Portfolio.</p>
+              <p>CPS ini menampilkan portofolio individu. Data keluarga tersedia pada tab Family Linked dan Family Portfolio.</p>
               {usd?.currency && (
                 <p>Saldo valas dikonversi ke rupiah dengan kurs per {date(c.cpsAsOf)}: US$1 = Rp{usd.currency.rate.toLocaleString("id-ID")}.</p>
               )}

@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react"
 import { createPortal } from "react-dom"
-import { ChevronDown, Printer } from "lucide-react"
+import { ChevronDown, FileText, Printer, Users } from "lucide-react"
+import { cn } from "@/lib/cn"
 import type { Customer, Product } from "@/data/types"
 import type { Family } from "@/lib/family"
 import { byProduct, PRODUCTS } from "@/lib/family"
@@ -140,7 +141,9 @@ export function PrintMenu({ family: f }: { family: Family }) {
     setOpen(false)
     setReport(r)
   }
-  const item = "flex w-full items-center rounded-sm px-3 py-2 text-left text-sm hover:bg-sunken"
+  // Each option reads as a button: icon, hover tint in the accent, and a pointer.
+  const item = "group flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-left text-sm transition-colors duration-150 hover:bg-accent-soft hover:text-accent focus-visible:bg-accent-soft focus-visible:text-accent"
+  const icon = "size-4 shrink-0 text-quiet transition-colors duration-150 group-hover:text-accent group-focus-visible:text-accent"
 
   return (
     <div ref={box} className="no-print relative">
@@ -148,15 +151,17 @@ export function PrintMenu({ family: f }: { family: Family }) {
         <Printer className="size-4" aria-hidden /> Cetak <ChevronDown className="size-4" aria-hidden />
       </Button>
       {open && (
-        <div role="menu" className="absolute top-full right-0 z-(--z-tooltip) mt-2 w-64 rounded-md border border-line bg-card p-1 shadow-drawer">
-          <button role="menuitem" className={item} onClick={() => pick(familyReport(f))}>
-            Portofolio keluarga
+        <div role="menu" className="absolute top-full right-0 z-(--z-tooltip) mt-2 w-72 rounded-md border border-line bg-card p-1 shadow-drawer">
+          <button role="menuitem" className={cn(item, "font-semibold")} onClick={() => pick(familyReport(f))}>
+            <Users className={icon} aria-hidden />
+            <span className="flex-1">Family Portfolio</span>
           </button>
-          <p className="mt-1 border-t border-line px-3 pt-2 pb-1 text-xs text-quiet">Per individu</p>
+          <p className="mt-1 border-t border-line px-3 pt-2 pb-1 text-xs font-semibold tracking-wider text-quiet uppercase">CPS per individu</p>
           {f.members.map((m) => (
             <button key={m.customer.cif} role="menuitem" className={item} onClick={() => pick(memberReport(m.customer))}>
+              <FileText className={icon} aria-hidden />
               <span className="flex-1">{m.customer.name}</span>
-              <span className="text-xs text-quiet">{m.label}</span>
+              <span className="text-xs text-quiet group-hover:text-accent">{m.label}</span>
             </button>
           ))}
         </div>

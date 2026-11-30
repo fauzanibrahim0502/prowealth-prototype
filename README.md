@@ -31,7 +31,7 @@ Run `pnpm test`. The tests cover the family totals, the joint account rule, UBO 
 3. "Muncul nasabah Otiv, Private. Ini CPS Otiv, sama seperti sekarang."
 4. Click "Family Linked". "Sekarang kelihatan keluarganya: pasangan, anak, orang tua. 3 anggota sudah jadi nasabah BRI."
 5. Click a member. "CPS tiap anggota bisa dibuka satu per satu." Use the arrows to move between members.
-6. Click "Family Portfolio". "Digabung jadi satu portofolio keluarga: Rp45,3 M, dari 4 orang."
+6. Click "Family Portfolio". "Digabung jadi satu Family Portfolio: Rp45,3 M, dari 4 orang."
 7. Close: "RM melihat satu keluarga, bukan satu nasabah saja, langsung di sistem."
 
 Press `R` at any time to go back to the empty search form.
