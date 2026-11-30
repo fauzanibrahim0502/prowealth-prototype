@@ -122,8 +122,8 @@ function TopBar() {
 export function PageBanner({ title }: { title: string }) {
   return (
     <header className="banner relative h-68 px-8 pt-20">
-      <h1 className="text-2xl font-normal tracking-tight text-text">
-        <span className="font-script text-4xl font-normal">{title[0]}</span>
+      <h1 className="text-3xl font-normal tracking-tight text-text">
+        <span className="font-script text-5xl font-normal">{title[0]}</span>
         {title.slice(1)}
       </h1>
     </header>
