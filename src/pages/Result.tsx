@@ -16,7 +16,7 @@ const TABS: Tab[] = ["cps", "family", "portfolio"]
 
 function Tabs({ tab, setTab, count }: { tab: Tab; setTab: (t: Tab) => void; count: number }) {
   const labels: Record<Tab, ReactNode> = {
-    cps: "CPS",
+    cps: "Customer Portfolio Statement",
     family: <>Family Linked <span className="num rounded-full bg-current/10 px-2 py-0.5 text-xs">{count}</span></>,
     portfolio: "Family Portfolio",
   }
