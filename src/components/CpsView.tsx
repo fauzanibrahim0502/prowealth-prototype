@@ -120,7 +120,7 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
   return (
     <section className="flex flex-col gap-3">
       <div className="flex min-h-10 items-center justify-between gap-4">
-        <h3 className="heading-2">Komposisi produk</h3>
+        <h3 className="heading-3">Komposisi produk</h3>
         <ModeSwitch mode={mode} setMode={setMode} label="Tampilan komposisi" />
       </div>
       {mode === "bar" ? (
@@ -234,7 +234,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
         <Composition products={s.products} total={s.total} accounts={c.accounts} />
 
         <section className="flex flex-col gap-3">
-          <h3 className="heading-2 flex min-h-10 items-center gap-1">
+          <h3 className="heading-3 flex min-h-10 items-center gap-1">
             Daftar rekening dan produk
             <InfoTip label="Daftar rekening dan produk">
               <p>CPS ini menampilkan portofolio individu. Data keluarga tersedia pada tab Family Linked dan Family Portfolio.</p>

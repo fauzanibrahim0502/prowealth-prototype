@@ -152,7 +152,7 @@ export function ShareChart({ title, rows, total }: { title: ReactNode; rows: { k
   return (
     <section className="flex flex-col gap-3 self-start">
       <div className="flex items-center justify-between gap-4">
-        <h3 className="heading-2 flex items-center gap-1">{title}</h3>
+        <h3 className="heading-3 flex items-center gap-1">{title}</h3>
         <ModeSwitch mode={mode} setMode={setMode} label="Tampilan komposisi" />
       </div>
       {mode === "bar" ? (

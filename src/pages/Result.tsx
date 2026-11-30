@@ -56,7 +56,17 @@ function Identity({ f }: { f: Family }) {
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <h2 className="heading-1">{a.name}</h2>
+        <div className="-ml-2 flex items-center gap-1">
+          <Link
+            to="/family-customer-view"
+            aria-label="Kembali ke pencarian"
+            title="Kembali ke pencarian"
+            className="no-print grid size-9 shrink-0 place-items-center rounded-md text-accent transition-colors duration-150 hover:bg-accent-soft"
+          >
+            <ArrowLeft className="size-5" aria-hidden />
+          </Link>
+          <h2 className="heading-1">{a.name}</h2>
+        </div>
         <div className="flex flex-wrap items-center gap-2">
           <SegmentChip segment={a.segment} />
           <Tip tip="Nasabah Private dengan dana terbesar di KK ini. Dipilih otomatis oleh sistem." focusable>
@@ -165,14 +175,6 @@ export function Result() {
   return (
     <>
       <Page className="flex flex-col gap-6">
-        <Link
-          to="/family-customer-view"
-          aria-label="Kembali ke pencarian"
-          title="Kembali ke pencarian"
-          className="no-print -mt-2 -ml-2 grid size-10 place-items-center self-start rounded-md text-accent transition-colors duration-150 hover:bg-accent-soft"
-        >
-          <ArrowLeft className="size-5" aria-hidden />
-        </Link>
         {params.get("dev") === "1" && <DevRefresh />}
         <Identity f={f} />
         <Notice dari={dari} f={f} />
@@ -192,7 +194,7 @@ export function Result() {
 function NotFound({ message }: { message: string }) {
   return (
     <Page className="flex flex-col items-start gap-4">
-      <h2 className="heading-2">Data keluarga tidak dapat ditampilkan</h2>
+      <h2 className="heading-3">Data keluarga tidak dapat ditampilkan</h2>
       <p className="max-w-prose text-quiet">{message}</p>
       <Link to="/family-customer-view" className="inline-flex items-center gap-2 text-sm font-semibold text-accent hover:underline">
         <ArrowLeft className="size-4" aria-hidden /> Kembali ke pencarian

@@ -64,7 +64,7 @@ function Sheet({ r }: { r: Report }) {
       </section>
 
       <section className="flex flex-col gap-6">
-        <h2 className="heading-2">Komposisi produk</h2>
+        <h2 className="heading-3">Komposisi produk</h2>
         <div className="flex items-center gap-12">
           <Donut rows={slices} total={r.total} active={null} setActive={() => {}} />
           <table className="flex-1 text-sm">
