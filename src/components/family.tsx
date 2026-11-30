@@ -52,14 +52,14 @@ function Node({ m, highlight, onOpen, anchor }: { m: Member; highlight?: boolean
     <button
       onClick={onOpen}
       className={cn(
-        "flex w-full flex-col gap-1.5 rounded-md border bg-card px-4 py-3 text-left transition-[background-color,border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-accent hover:bg-accent-soft/50 hover:shadow-card focus-visible:bg-accent-soft/50 motion-reduce:hover:translate-y-0",
+        "group flex w-full flex-col gap-1.5 rounded-md border bg-card px-4 py-3 text-left transition-[background-color,border-color,box-shadow,translate] duration-150 hover:-translate-y-0.5 hover:border-accent hover:bg-accent-soft/50 hover:shadow-card focus-visible:bg-accent-soft/50 motion-reduce:hover:translate-y-0",
         anchor ? "border-navy" : "border-line",
         highlight && "ring-2 ring-accent ring-offset-2 ring-offset-card",
       )}
     >
       <span className="flex flex-wrap items-start justify-between gap-x-2 gap-y-1">
         <span className="min-w-0 text-base font-semibold break-words">{c.name}</span>
-        {anchor ? <Chip tone="navy">UBO</Chip> : <Chip tone="outline">{m.label}</Chip>}
+        {anchor ? <Chip tone="navy">UBO</Chip> : <Chip tone="outline" className="transition-colors duration-150 group-hover:text-accent group-hover:ring-accent group-focus-visible:text-accent group-focus-visible:ring-accent">{m.label}</Chip>}
       </span>
       <span className="text-lg leading-tight font-semibold">
         <Money value={rp(m.total)} full={rpFull(m.total)} />
