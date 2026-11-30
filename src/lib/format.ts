@@ -18,8 +18,6 @@ export const date = (iso: string) =>
 
 export const maskCif = (cif: string) => `${cif.slice(0, 2)}••••${cif.slice(-4)}`
 export const maskKK = (kk: string) => `${kk.slice(0, 4)}••••••••${kk.slice(-4)}`
-export const initials = (name: string) =>
-  name.split(" ").filter((w) => w !== "Pak").slice(0, 2).map((w) => w[0]).join("").toUpperCase()
 /** "Budi Santoso" -> "Budi", but "Pak Salim" stays whole. */
 export const shortName = (name: string) => (name.startsWith("Pak ") ? name : name.split(" ")[0])
 /** Keeps the last seven digits (serial end plus suffix): `••••-••-••1007-50-7`. */

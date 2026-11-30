@@ -4,7 +4,7 @@ import { ArrowLeft, Check, Info } from "lucide-react"
 import { buildFamily, findCustomer, isStale, lookup, LOOKUP_MESSAGES, type Family } from "@/lib/family"
 import { currentData, isSimulated, setSimulated } from "@/lib/data"
 import type { Consent } from "@/data/types"
-import { date, initials, maskCif, maskKK } from "@/lib/format"
+import { date, maskCif, maskKK } from "@/lib/format"
 import { cn } from "@/lib/cn"
 import { Page } from "@/components/AppShell"
 import { CpsView } from "@/components/CpsView"
@@ -55,7 +55,6 @@ function Identity({ f }: { f: Family }) {
   const a = f.anchor
   return (
     <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
-      <span className="grid size-16 shrink-0 place-items-center rounded-full bg-navy text-xl font-semibold text-on-accent">{initials(a.name)}</span>
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <h2 className="text-3xl font-semibold tracking-tight">{a.name}</h2>
         <div className="flex flex-wrap items-center gap-2">
@@ -166,10 +165,14 @@ export function Result() {
   return (
     <>
       <Page className="flex flex-col gap-6">
-          <Link to="/family-customer-view" className="no-print inline-flex items-center gap-2 self-start text-sm font-semibold text-accent hover:underline">
-            <ArrowLeft className="size-4" aria-hidden /> Ganti nasabah <kbd className="rounded-sm border border-line px-1.5 text-xs font-normal text-quiet">R</kbd>
-          </Link>
-
+        <Link
+          to="/family-customer-view"
+          aria-label="Kembali ke pencarian"
+          title="Kembali ke pencarian"
+          className="no-print -mt-2 -ml-2 grid size-10 place-items-center self-start rounded-md text-accent transition-colors duration-150 hover:bg-accent-soft"
+        >
+          <ArrowLeft className="size-5" aria-hidden />
+        </Link>
         {params.get("dev") === "1" && <DevRefresh />}
         <Identity f={f} />
         <Notice dari={dari} f={f} />
