@@ -1,10 +1,10 @@
-import { Printer } from "lucide-react"
 import type { Family } from "@/lib/family"
 import { byProduct, groupOf, INVESTMENT_PRODUCTS, offers, PRODUCT_GROUPS, PRODUCTS, type ProductGroup } from "@/lib/family"
-import { date, pct, rp, rpFull, shortName } from "@/lib/format"
+import { pct, rp, rpFull, shortName } from "@/lib/format"
 import { productLabel } from "./CpsView"
 import { ShareChart } from "./charts"
-import { Button, Chip, InfoTip, Kpis, Money, statusLabel } from "./ui"
+import { PrintMenu } from "./PrintReport"
+import { Chip, InfoTip, Kpis, Money, statusLabel } from "./ui"
 
 const groupTotals = (p: ReturnType<typeof byProduct>) => {
   const out = Object.fromEntries(PRODUCT_GROUPS.map((g) => [g, 0])) as Record<ProductGroup, number>
@@ -33,12 +33,7 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
             { label: "FBI YTD keluarga", value: rp(f.fbiYtd), full: rpFull(f.fbiYtd) },
           ]}
         />
-        <Button className="no-print" onClick={() => window.print()}>
-          <Printer className="size-4" aria-hidden /> Cetak
-        </Button>
-        <p className="hidden w-full text-sm print:block">
-          Prototype, data fiktif · Posisi data CPS {date(f.anchor.cpsAsOf)} · Family Link diperbarui {date(f.link.refreshedAt)}
-        </p>
+        <PrintMenu family={f} />
       </div>
 
       <div className="grid gap-10 xl:grid-cols-2">

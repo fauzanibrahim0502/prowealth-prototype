@@ -202,18 +202,20 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
   return (
     <div className="@container flex flex-col gap-8">
       {!compact && (
-        <div className="flex flex-wrap items-center gap-2 text-sm text-quiet">
-          <span className="font-semibold text-text">Customer Portfolio Statement</span>
-          <span>·</span>
-          <span>{c.name}</span>
-          <span>CIF <Peek masked={maskCif(c.cif)} full={c.cif} label="CIF" /></span>
-          <SegmentChip segment={c.segment} />
-          <StatusChip status={c.status} />
-          {isMinor(c) && <Chip tone="warn">Di bawah umur</Chip>}
-          {isStale(c) && <Chip tone="warn">Data belum diperbarui</Chip>}
-          <span>PB/RM {c.pb}</span>
-          <span>{c.branch}</span>
-          <span className="ml-auto">Posisi data {date(c.cpsAsOf)}</span>
+        <div className="flex flex-col gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="text-sm font-semibold">Customer Portfolio Statement</span>
+            <SegmentChip segment={c.segment} />
+            <StatusChip status={c.status} />
+            {isMinor(c) && <Chip tone="warn">Di bawah umur</Chip>}
+            {isStale(c) && <Chip tone="warn">Data belum diperbarui</Chip>}
+          </div>
+          <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-quiet">
+            <span>CIF <Peek masked={maskCif(c.cif)} full={c.cif} label="CIF" /></span>
+            <span>PB/RM {c.pb}</span>
+            <span>{c.branch}</span>
+            <span>Posisi data {date(c.cpsAsOf)}</span>
+          </p>
         </div>
       )}
       {guardian && <p className="-mt-4 text-sm text-quiet">Wali: {guardian.name}</p>}

@@ -129,9 +129,13 @@
   background-position: 100% 15%;
 }
 
+/* Print: only the report sheet from PrintMenu, on A4. On screen the sheet never shows. */
+.print-report { display: none; }
 @media print {
-  .no-print { display: none !important; }
+  @page { size: A4; margin: 16mm; }
+  .no-print, #root { display: none !important; }
   html, body { background: white; }
+  .print-report { display: flex; min-height: calc(297mm - 32mm); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 
 /* Private tier chip: metallic gold, by request. A diagonal light-dark-light band reads as polish,
