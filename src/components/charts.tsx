@@ -32,14 +32,14 @@ export function Bar({ share }: { share: number }) {
 
 export function ModeSwitch({ mode, setMode, label }: { mode: "bar" | "pie"; setMode: (m: "bar" | "pie") => void; label: string }) {
   return (
-    <div role="group" aria-label={label} className="flex rounded-full bg-sunken p-1 text-sm">
+    <div role="group" aria-label={label} className="flex rounded-md bg-sunken p-1 text-sm">
       {(["bar", "pie"] as const).map((m) => (
         <button
           key={m}
           aria-pressed={mode === m}
           onClick={() => setMode(m)}
           className={cn(
-            "rounded-full px-3 py-1 font-semibold transition-colors duration-150",
+            "rounded-sm px-3 py-1 font-semibold transition-colors duration-150",
             mode === m ? "bg-card text-text shadow-card" : "text-quiet hover:text-text",
           )}
         >
@@ -113,7 +113,7 @@ export function Legend({ rows, total, active, setActive, onPick, canOpen, open }
             onClick={() => onPick?.(s.key)}
             aria-expanded={opens ? open === s.key : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-sm border-b border-line px-2 py-2 transition-opacity duration-150 last:border-0",
+              "flex items-center gap-3 rounded-md border-b border-line px-2 py-2 transition-opacity duration-150 last:border-0",
               active && active !== s.key && "opacity-40",
               opens && "cursor-pointer",
             )}

@@ -5,7 +5,7 @@ import { nav, type NavItem } from "@/data/nav"
 import { cn } from "@/lib/cn"
 import { useToast } from "./ui"
 
-const itemClass = "flex min-h-10 w-full items-center gap-3 whitespace-nowrap rounded-full px-4 text-sm transition-colors duration-150"
+const itemClass = "flex min-h-10 w-full items-center gap-3 whitespace-nowrap rounded-md px-4 text-sm transition-colors duration-150"
 const idle = "text-quiet hover:bg-sunken hover:text-text"
 
 function Logo() {
@@ -97,9 +97,9 @@ function Sidebar() {
 function TopBar() {
   const toast = useToast()
   const placeholder = () => toast("Menu ini berada di luar scope simulasi")
-  const iconBtn = "grid size-10 place-items-center rounded-full text-text hover:bg-sunken"
+  const iconBtn = "grid size-10 place-items-center rounded-sm text-text hover:bg-sunken"
   return (
-    <div className="no-print absolute top-4 right-6 z-(--z-topbar) flex items-center gap-1 rounded-full bg-card/95 p-1 shadow-card">
+    <div className="no-print absolute top-4 right-6 z-(--z-topbar) flex items-center gap-1 rounded-md bg-card/95 p-1 shadow-card">
       <button className={iconBtn} onClick={placeholder} aria-label="Tema">
         <Sun className="size-5" />
       </button>
@@ -135,10 +135,10 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh bg-page">
       <Sidebar />
-      <main className="relative min-w-0 flex-1">
+      <main className="relative flex min-h-dvh min-w-0 flex-1 flex-col">
         <TopBar />
         {children}
-        <footer className="px-8 pb-8 text-xs text-quiet">Prototype untuk kajian, bukan production system.</footer>
+        <footer className="mt-auto px-8 pt-2 pb-6 text-center text-xs text-quiet">Prototype untuk kajian, bukan production system.</footer>
       </main>
       <SimRibbon />
     </div>

@@ -43,9 +43,9 @@ const buttonVariants = {
   muted: "text-quiet hover:bg-sunken hover:text-text",
 } as const
 const buttonSizes = {
-  md: "h-10 rounded-sm px-4",
-  sm: "h-8 rounded-sm px-2",
-  icon: "size-10 rounded-full",
+  md: "h-10 rounded-md px-4",
+  sm: "h-8 rounded-md px-2",
+  icon: "size-10 rounded-md",
   peek: "size-7 rounded-full",
 } as const
 
@@ -115,7 +115,7 @@ function Floating({
       id={id}
       role="tooltip"
       popover="manual"
-      className={cn("pointer-events-none fixed inset-auto m-0 rounded-sm bg-text text-card shadow-drawer", className)}
+      className={cn("pointer-events-none fixed inset-auto m-0 rounded-md bg-text text-card shadow-drawer", className)}
     >
       {children}
     </span>
@@ -200,7 +200,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
     <ToastCtx.Provider value={show}>
       {children}
       <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-6 z-(--z-toast) flex justify-center">
-        {msg && <p className="rounded-full bg-text px-4 py-2 text-sm text-card shadow-drawer">{msg}</p>}
+        {msg && <p className="rounded-md bg-text px-4 py-2 text-sm text-card shadow-drawer">{msg}</p>}
       </div>
     </ToastCtx.Provider>
   )

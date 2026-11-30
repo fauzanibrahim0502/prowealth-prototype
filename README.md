@@ -27,7 +27,7 @@ Run `pnpm test`. The tests cover the family totals, the joint account rule, UBO 
 ## Demo script
 
 1. "Ini ProWealth yang sudah kita pakai, dan ini menu baru Family Customer View." Point to the BARU badge.
-2. Click "Isi contoh Otiv", then click "Cari".
+2. Click "Otiv" in the "Data simulasi" list, then click "Cari".
 3. "Muncul nasabah Otiv, Private. Ini CPS Otiv, sama seperti sekarang."
 4. Click "Family Linked". "Sekarang kelihatan keluarganya: pasangan, anak, orang tua. 3 anggota sudah jadi nasabah BRI."
 5. Click a member. "CPS tiap anggota bisa dibuka satu per satu." Use the arrows to move between members.

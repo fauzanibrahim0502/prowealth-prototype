@@ -48,7 +48,7 @@ function Field(props: {
           aria-invalid={!!props.error}
           aria-describedby={props.error ? `${id}-err` : undefined}
           className={cn(
-            "num h-14 w-full rounded-sm border bg-card px-4 pt-3 text-base tracking-wide placeholder:text-quiet/60 focus:border-accent",
+            "num h-14 w-full rounded-md border bg-card px-4 pt-3 text-base tracking-wide placeholder:text-quiet/60 focus:border-accent",
             props.error ? "border-danger" : "border-field",
           )}
         />
@@ -144,9 +144,6 @@ export function Lookup() {
               <Button type="button" onClick={reset}>
                 Reset
               </Button>
-              <Button type="button" variant="ghost" className="ml-auto" onClick={() => fill(demoHints[0].kk, demoHints[0].cif)}>
-                Isi contoh Otiv
-              </Button>
             </div>
             {recent.length > 0 && (
               <div className="flex flex-wrap items-center gap-2 border-t border-line pt-5">
@@ -178,7 +175,7 @@ export function Lookup() {
                   <button
                     type="button"
                     onClick={() => fill(h.kk, h.cif)}
-                    className="flex w-full flex-col rounded-sm px-2 py-2 text-left hover:bg-card"
+                    className="flex w-full flex-col rounded-md px-2 py-2 text-left hover:bg-card"
                   >
                     <span className="text-sm font-semibold">{h.label}</span>
                     <span className="text-xs text-quiet">{h.note}</span>
