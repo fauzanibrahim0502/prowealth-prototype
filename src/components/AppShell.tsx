@@ -5,7 +5,7 @@ import { nav, type NavItem } from "@/data/nav"
 import { cn } from "@/lib/cn"
 import { useToast } from "./ui"
 
-const itemClass = "flex min-h-10 w-full items-center gap-3 whitespace-nowrap rounded-md px-4 text-sm transition-colors duration-150"
+const itemClass = "flex min-h-11 w-full items-center lg:min-h-10 gap-3 whitespace-nowrap rounded-md px-4 text-sm transition-colors duration-150"
 const idle = "hover-dim text-quiet hover:text-text"
 
 function Logo() {
@@ -85,11 +85,20 @@ function Item({ item }: { item: NavItem }) {
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { pathname } = useLocation()
   useEffect(onClose, [pathname, onClose])
+  // Open: focus the first menu item and mark the page, so the reset shortcut and the content behind stay out of the way.
+  // Close: give focus back to the menu button.
   useEffect(() => {
     if (!open) return
+    const root = document.documentElement
+    root.dataset.menuOpen = ""
+    document.querySelector<HTMLElement>("#main-menu a, #main-menu button")?.focus()
     const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose()
     addEventListener("keydown", esc)
-    return () => removeEventListener("keydown", esc)
+    return () => {
+      removeEventListener("keydown", esc)
+      delete root.dataset.menuOpen
+      document.querySelector<HTMLElement>("[aria-controls=main-menu]")?.focus()
+    }
   }, [open, onClose])
   return (
     <>
@@ -126,7 +135,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
 function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
   const toast = useToast()
   const placeholder = () => toast("Menu ini berada di luar scope simulasi")
-  const iconBtn = "hover-dim grid size-10 place-items-center rounded-full text-text"
+  const iconBtn = "hover-dim grid size-11 place-items-center rounded-full text-text lg:size-10"
   return (
     <div className="no-print absolute inset-x-4 top-8 z-(--z-topbar) flex items-center justify-between sm:inset-x-6 lg:top-4 lg:justify-end">
       <button
@@ -177,7 +186,7 @@ export function AppShell({ children }: { children: ReactNode }) {
   return (
     <div className="flex min-h-dvh bg-page">
       <Sidebar open={menu} onClose={closeMenu} />
-      <main className="relative flex min-h-dvh min-w-0 flex-1 flex-col">
+      <main inert={menu} className="relative flex min-h-dvh min-w-0 flex-1 flex-col">
         <TopBar onMenu={() => setMenu(true)} menuOpen={menu} />
         {children}
         <footer className="mt-auto px-4 pt-2 pb-6 text-center text-xs text-quiet sm:px-8">Prototype untuk kajian, bukan production system.</footer>
@@ -201,7 +210,7 @@ export function Page({ children, className }: { children: ReactNode; className?:
   return (
     <>
       <PageBanner title="Family Customer View" />
-      <section className={cn("relative mx-4 -mt-20 mb-8 rounded-lg bg-card p-5 shadow-card sm:mx-6 sm:p-6 lg:mx-8 lg:p-8", className)}>{children}</section>
+      <section className={cn("relative mx-4 -mt-20 mb-8 rounded-lg bg-card p-4 shadow-card sm:mx-6 sm:p-6 lg:mx-8 lg:p-8", className)}>{children}</section>
     </>
   )
 }

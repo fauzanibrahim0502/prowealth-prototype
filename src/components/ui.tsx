@@ -43,9 +43,9 @@ const buttonVariants = {
   muted: "hover-dim text-quiet hover:text-text",
 } as const
 const buttonSizes = {
-  md: "h-10 rounded-md px-4",
+  md: "h-11 rounded-md px-4 lg:h-10",
   sm: "h-8 rounded-md px-2",
-  icon: "size-10 rounded-md",
+  icon: "size-11 rounded-md lg:size-10",
   peek: "size-7 rounded-full",
 } as const
 

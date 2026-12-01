@@ -37,9 +37,9 @@
   color-scheme: light;
   --z-topbar: 10;
   --z-tooltip: 20;
-  --z-ribbon: 40;
-  --z-drawer: 45;
   --z-sticky: 1;
+  --z-drawer: 30; /* below the ribbon, which stays visible on every screen */
+  --z-ribbon: 40;
   --z-toast: 50;
   --page: oklch(0.973 0.006 252);
   --card: oklch(0.995 0.003 252);
@@ -208,5 +208,17 @@
 @utility hover-dim {
   &:hover:not(:disabled, [aria-disabled="true"]) {
     background-image: linear-gradient(var(--hover), var(--hover));
+  }
+}
+
+/* Scroll cue for .table-scroll: a soft shadow on an edge appears only while more columns hide behind it.
+   The "local" layers cover the shadows at the true ends, the "scroll" layers stay at the box edges. */
+@layer components {
+  .table-scroll {
+    background:
+      linear-gradient(to right, var(--card) 30%, transparent) left center / 2.5rem 100% no-repeat local,
+      linear-gradient(to left, var(--card) 30%, transparent) right center / 2.5rem 100% no-repeat local,
+      radial-gradient(farthest-side at 0 50%, oklch(0.25 0.04 262 / 0.16), transparent) left center / 0.75rem 100% no-repeat scroll,
+      radial-gradient(farthest-side at 100% 50%, oklch(0.25 0.04 262 / 0.16), transparent) right center / 0.75rem 100% no-repeat scroll;
   }
 }
