@@ -36,11 +36,11 @@ export const statusLabel: Record<CustomerStatus, string> = {
 export const StatusChip = ({ status }: { status: CustomerStatus }) => <Chip tone={statusTone[status]}>{statusLabel[status]}</Chip>
 
 const buttonVariants = {
-  primary: "bg-accent text-on-accent hover:bg-accent-hover",
-  secondary: "border border-field bg-card text-text hover:bg-sunken",
-  ghost: "text-accent hover:bg-accent-soft",
-  quiet: "text-text hover:bg-sunken",
-  muted: "text-quiet hover:bg-sunken hover:text-text",
+  primary: "hover-dim bg-accent text-on-accent",
+  secondary: "hover-dim border border-field bg-card text-text",
+  ghost: "hover-dim text-accent",
+  quiet: "hover-dim text-text",
+  muted: "hover-dim text-quiet hover:text-text",
 } as const
 const buttonSizes = {
   md: "h-10 rounded-md px-4",
@@ -256,7 +256,7 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
         type="button"
         aria-label={`Keterangan ${label}`}
         aria-describedby={id}
-        className="grid size-6 place-items-center rounded-full text-quiet transition-colors duration-150 hover:bg-hover hover:text-text"
+        className="grid size-6 place-items-center rounded-full text-quiet transition-colors duration-150 hover-dim hover:text-text"
         {...handlers}
       >
         <Info className="size-4" aria-hidden />

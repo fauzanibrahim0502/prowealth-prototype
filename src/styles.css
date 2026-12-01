@@ -199,3 +199,14 @@
     background: var(--accent-soft);
   }
 }
+
+/*
+ * The one hover rule: a 7% dark layer over whatever the element already shows.
+ * Grey gets darker grey, white gets light grey, blue gets darker blue. Never lighter, never a new colour.
+ * Use `hover-dim` on every clickable surface. Text links only darken their own colour.
+ */
+@utility hover-dim {
+  &:hover:not(:disabled, [aria-disabled="true"]) {
+    background-image: linear-gradient(var(--hover), var(--hover));
+  }
+}

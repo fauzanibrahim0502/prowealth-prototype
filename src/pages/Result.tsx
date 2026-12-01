@@ -65,7 +65,7 @@ function Identity({ f }: { f: Family }) {
             to="/family-customer-view"
             aria-label="Kembali ke pencarian"
             title="Kembali ke pencarian"
-            className="no-print grid size-9 shrink-0 place-items-center rounded-md text-accent transition-colors duration-150 hover:bg-accent-soft"
+            className="no-print grid size-9 shrink-0 place-items-center rounded-md text-accent hover-dim"
           >
             <ArrowLeft className="size-5" aria-hidden />
           </Link>

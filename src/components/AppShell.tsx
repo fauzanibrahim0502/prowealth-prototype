@@ -6,7 +6,7 @@ import { cn } from "@/lib/cn"
 import { useToast } from "./ui"
 
 const itemClass = "flex min-h-10 w-full items-center gap-3 whitespace-nowrap rounded-md px-4 text-sm transition-colors duration-150"
-const idle = "text-quiet hover:bg-sunken hover:text-text"
+const idle = "hover-dim text-quiet hover:text-text"
 
 function Logo() {
   return (
@@ -31,7 +31,7 @@ function Item({ item }: { item: NavItem }) {
       <NavLink
         to={item.to}
         className={({ isActive }) =>
-          cn(itemClass, isActive ? "bg-accent font-semibold text-on-accent" : idle)
+          cn(itemClass, isActive ? "hover-dim bg-accent font-semibold text-on-accent" : idle)
         }
       >
         <Icon className="size-4 shrink-0" aria-hidden />
@@ -47,7 +47,7 @@ function Item({ item }: { item: NavItem }) {
   if (item.children)
     return (
       <div>
-        <button className={cn(itemClass, "bg-sunken text-quiet hover:bg-line hover:text-text")} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <button className={cn(itemClass, "hover-dim bg-sunken text-quiet hover:text-text")} aria-expanded={open} onClick={() => setOpen(!open)}>
           <Icon className="size-4 shrink-0" aria-hidden />
           <span className="flex-1 text-left">{item.label}</span>
           <ChevronDown className={cn("size-4 transition-transform duration-150", open && "rotate-180")} aria-hidden />
@@ -126,7 +126,7 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
 function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
   const toast = useToast()
   const placeholder = () => toast("Menu ini berada di luar scope simulasi")
-  const iconBtn = "grid size-10 place-items-center rounded-full text-text hover:bg-sunken"
+  const iconBtn = "hover-dim grid size-10 place-items-center rounded-full text-text"
   return (
     <div className="no-print absolute inset-x-4 top-8 z-(--z-topbar) flex items-center justify-between sm:inset-x-6 lg:top-4 lg:justify-end">
       <button

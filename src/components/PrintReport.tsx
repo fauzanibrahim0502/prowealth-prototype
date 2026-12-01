@@ -142,8 +142,8 @@ export function PrintMenu({ family: f }: { family: Family }) {
     setReport(r)
   }
   // Each option reads as a button: icon, hover tint in the accent, and a pointer.
-  const item = "group flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-left text-sm transition-colors duration-150 hover:bg-accent-soft hover:text-accent focus-visible:bg-accent-soft focus-visible:text-accent"
-  const icon = "size-4 shrink-0 text-quiet transition-colors duration-150 group-hover:text-accent group-focus-visible:text-accent"
+  const item = "group flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-left text-sm hover-dim transition-colors duration-150"
+  const icon = "size-4 shrink-0 text-quiet"
 
   return (
     <div ref={box} className="no-print relative">
@@ -161,7 +161,7 @@ export function PrintMenu({ family: f }: { family: Family }) {
             <button key={m.customer.cif} role="menuitem" className={item} onClick={() => pick(memberReport(m.customer))}>
               <FileText className={icon} aria-hidden />
               <span className="flex-1">{m.customer.name}</span>
-              <span className="text-xs text-quiet group-hover:text-accent">{m.label}</span>
+              <span className="text-xs text-quiet">{m.label}</span>
             </button>
           ))}
         </div>

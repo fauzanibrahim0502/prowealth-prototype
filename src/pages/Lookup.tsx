@@ -153,7 +153,7 @@ export function Lookup() {
                     key={r.cif}
                     type="button"
                     onClick={() => run(r.kk, r.cif)}
-                    className="rounded-full border border-line px-3 py-1 text-sm hover:border-accent hover:text-accent"
+                    className="hover-dim rounded-full border border-line px-3 py-1 text-sm"
                   >
                     {r.name}
                   </button>
@@ -175,7 +175,7 @@ export function Lookup() {
                   <button
                     type="button"
                     onClick={() => fill(h.kk, h.cif)}
-                    className="flex w-full flex-col rounded-md px-2 py-2 text-left transition-colors duration-150 hover:bg-hover"
+                    className="flex w-full flex-col rounded-md px-2 py-2 text-left hover-dim"
                   >
                     <span className="text-sm font-semibold">{h.label}</span>
                     <span className="text-xs text-quiet">{h.note}</span>
