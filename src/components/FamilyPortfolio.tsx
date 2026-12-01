@@ -107,9 +107,10 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
   )
 }
 
-/** FR-45, investment products only: one row per member, one column per product, so every row lines up. */
+/** FR-45, investment products only: one row per member, the products to offer as chips, the ones held as quiet text. */
 function Offers({ family: f }: { family: Family }) {
   const list = offers(f)
+  const held = (missing: string[]) => INVESTMENT_PRODUCTS.filter((p) => !missing.includes(p)).map(productLabel).join(", ")
   return (
     <section className="flex min-w-0 flex-col gap-3">
       <h3 className="heading-3 flex items-center gap-1">
@@ -119,32 +120,32 @@ function Offers({ family: f }: { family: Family }) {
         </InfoTip>
       </h3>
       {list.length ? (
-        <ScrollBox label="Tabel, geser ke samping">
-          <table className="sticky-first w-full text-sm whitespace-nowrap">
-            <thead>
-              <tr className="border-b border-line text-left text-quiet">
-                <th className="py-2 font-normal">Anggota</th>
-                {INVESTMENT_PRODUCTS.map((p) => (
-                  <th key={p} className="py-2 text-center font-normal">{productLabel(p)}</th>
-                ))}
-                <th className="py-2 font-normal">Catatan</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.map((o) => (
-                <tr key={o.member.customer.cif} className="border-b border-line last:border-0">
-                  <td className="py-3 font-semibold whitespace-nowrap">{shortName(o.member.customer.name)}</td>
-                  {INVESTMENT_PRODUCTS.map((p) => (
-                    <td key={p} className="py-3 text-center">
-                      {o.missing.includes(p) ? <Chip tone="blue">Peluang</Chip> : <span className="text-quiet">Dimiliki</span>}
-                    </td>
-                  ))}
-                  <td className="py-3 text-warn">{o.needsGuardian ? "Memerlukan persetujuan wali" : ""}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </ScrollBox>
+        // Offers   Type: stack | < 768px: name, chips, held line stacked per member | 768px+: three columns with a header row
+        <div className="text-sm">
+          <div aria-hidden className="hidden border-b border-line py-2 text-quiet md:grid md:grid-cols-[10rem_1fr_14rem] md:gap-x-4">
+            <span>Anggota</span>
+            <span>Peluang penawaran</span>
+            <span>Sudah dimiliki</span>
+          </div>
+          <ul>
+            {list.map((o) => (
+              <li key={o.member.customer.cif} className="grid gap-2 border-b border-line py-3 last:border-0 md:grid-cols-[10rem_1fr_14rem] md:gap-x-4">
+                <div>
+                  <p className="font-semibold">{shortName(o.member.customer.name)}</p>
+                  {o.needsGuardian && <p className="mt-0.5 text-xs text-warn">Memerlukan persetujuan wali</p>}
+                </div>
+                <p className="flex flex-wrap gap-1.5">
+                  <span className="sr-only">Peluang penawaran:</span>
+                  {o.missing.map((p) => <Chip key={p} tone="blue">{productLabel(p)}</Chip>)}
+                </p>
+                <p className="text-quiet">
+                  <span className="md:sr-only">Sudah dimiliki: </span>
+                  {held(o.missing) || "–"}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </div>
       ) : (
         <p className="text-sm">Seluruh anggota telah memiliki produk reksadana dan obligasi.</p>
       )}

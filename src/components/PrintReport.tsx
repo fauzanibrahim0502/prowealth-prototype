@@ -116,7 +116,7 @@ export function PrintMenu({ family: f }: { family: Family }) {
   useEffect(() => {
     if (!open) return
     const close = (e: MouseEvent) => !box.current?.contains(e.target as Node) && setOpen(false)
-    const esc = (e: KeyboardEvent) => e.key === "Escape" && setOpen(false)
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && (e.preventDefault(), setOpen(false))
     document.addEventListener("mousedown", close)
     document.addEventListener("keydown", esc)
     return () => {
@@ -151,7 +151,7 @@ export function PrintMenu({ family: f }: { family: Family }) {
         <Printer className="size-4" aria-hidden /> Cetak <ChevronDown className="size-4" aria-hidden />
       </Button>
       {open && (
-        <div role="menu" className="absolute top-full right-0 z-(--z-tooltip) mt-2 w-72 rounded-md border border-line bg-card p-1 shadow-drawer">
+        <div role="menu" className="absolute top-full left-0 z-(--z-tooltip) mt-2 w-72 max-w-[calc(100vw-2rem)] rounded-md xl:right-0 xl:left-auto border border-line bg-card p-1 shadow-drawer">
           <button role="menuitem" className={cn(item, "font-semibold")} onClick={() => pick(familyReport(f))}>
             <Users className={icon} aria-hidden />
             <span className="flex-1">Family Portfolio</span>
