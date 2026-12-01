@@ -118,7 +118,7 @@ export function Lookup() {
     <>
       <Page>
         <div className="flex flex-wrap gap-10">
-          <form onSubmit={submit} noValidate className="flex min-w-0 flex-1 basis-xl flex-col gap-6">
+          <form onSubmit={submit} noValidate className="flex min-w-0 flex-1 basis-md flex-col gap-6">
             <div>
               <h2 className="heading-3 flex items-center gap-1">
                 Pencarian nasabah
@@ -162,7 +162,7 @@ export function Lookup() {
             )}
           </form>
 
-          <aside className="w-80 shrink-0 self-start rounded-md bg-sunken p-5">
+          <aside className="w-full self-start rounded-md bg-sunken p-5 lg:w-80 lg:shrink-0">
             <h2 className="heading-3 flex items-center gap-1">
               Data simulasi
               <InfoTip label="Data simulasi">

@@ -11,7 +11,7 @@ function ResetShortcut() {
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
       const t = e.target as HTMLElement
-      if ((e.key.toLowerCase() !== "r" && e.key !== "Escape") || e.metaKey || e.ctrlKey || t.matches("input, textarea") || document.querySelector("dialog[open]")) return
+      if ((e.key.toLowerCase() !== "r" && e.key !== "Escape") || e.metaKey || e.ctrlKey || t.matches("input, textarea") || document.querySelector("dialog[open], [aria-controls=main-menu][aria-expanded=true]")) return
       navigate("/family-customer-view")
     }
     window.addEventListener("keydown", onKey)

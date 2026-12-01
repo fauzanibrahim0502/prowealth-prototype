@@ -6,7 +6,7 @@ import { findCustomer, isMinor, isStale } from "@/lib/family"
 import { maskCif, rp, rpFull } from "@/lib/format"
 import { cn } from "@/lib/cn"
 import { CpsView } from "./CpsView"
-import { Button, Chip, InfoTip, Money, Peek, SegmentChip, StatusChip, useToast } from "./ui"
+import { ScrollBox, Button, Chip, InfoTip, Money, Peek, SegmentChip, StatusChip, useToast } from "./ui"
 
 export const relationLabel = (m: Member) => m.label
 
@@ -14,8 +14,9 @@ export function SummaryStrip({ family: f }: { family: Family }) {
   const others = f.members.length - 1
   const seg = (s: string) => f.members.filter((m) => m.customer.segment === s).length
   return (
-    <dl className="flex flex-wrap gap-x-12 gap-y-4">
-      <div>
+    // Same row as the KPI strip on the other tabs: stacked on phones, three columns with hairline dividers from 768px.
+    <dl className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-3">
+      <div className="min-w-0">
         <dt className="flex h-6 items-center gap-1 text-sm text-quiet">
           Anggota keluarga terhubung
           <InfoTip label="Anggota keluarga terhubung">
@@ -24,21 +25,21 @@ export function SummaryStrip({ family: f }: { family: Family }) {
             <p>Setiap akses ke data keluarga tercatat dalam log sistem.</p>
           </InfoTip>
         </dt>
-        <dd className="mt-1 flex h-8 items-baseline gap-1 text-xl font-semibold">
-          <span className="num">{others}</span> anggota <span className="text-base font-normal text-quiet">· {f.members.length} orang termasuk UBO</span>
+        <dd className="mt-1 flex min-h-8 flex-wrap items-baseline gap-x-1 text-2xl font-semibold tracking-tight">
+          <span className="num">{others}</span> anggota <span className="text-base font-normal tracking-normal text-quiet">· {f.members.length} orang termasuk UBO</span>
         </dd>
       </div>
-      <div>
+      <div className="min-w-0 md:border-l md:border-line md:pl-6">
         <dt className="flex h-6 items-center text-sm text-quiet">Sebaran segmen</dt>
-        <dd className="num mt-1 flex h-8 items-center gap-2">
+        <dd className="num mt-1 flex min-h-8 flex-wrap items-center gap-2">
           {seg("Private") > 0 && <Chip tone="gold">{seg("Private")} Private</Chip>}
           {seg("Prioritas") > 0 && <Chip tone="blue">{seg("Prioritas")} Prioritas</Chip>}
           {seg("Non LNP") > 0 && <Chip>{seg("Non LNP")} Non LNP</Chip>}
         </dd>
       </div>
-      <div>
+      <div className="min-w-0 md:border-l md:border-line md:pl-6">
         <dt className="flex h-6 items-center text-sm text-quiet">Total dana keluarga</dt>
-        <dd className="mt-1 flex h-8 items-center text-xl font-semibold">
+        <dd className="mt-1 flex min-h-8 items-center text-2xl font-semibold tracking-tight">
           <Money value={rp(f.total)} full={rpFull(f.total)} />
         </dd>
       </div>
@@ -128,10 +129,13 @@ export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; h
 
   return (
     <div className="flex flex-col items-center">
-      <div className="w-72">
+      <div className="w-full max-w-72">
         <Node m={anchor} anchor highlight={highlight === anchor.customer.cif} onOpen={() => onOpen(0)} />
       </div>
-      <span className={cn("h-5 w-px", line)} aria-hidden />
+      {/* stem: positioned like the card ticks (left 50%), so the joint has no half-pixel break */}
+      <span className="relative h-5 w-full" aria-hidden>
+        <span className={cn("absolute inset-y-0 left-1/2 w-px", line)} />
+      </span>
       <div ref={ref} className="flex w-full justify-center">
         <ul className="flex flex-col" style={{ gap: ROW_GAP, width: rail + perRow * card + (perRow - 1) * GAP }}>
           {rows.map((row, r) => (
@@ -162,7 +166,8 @@ export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; h
 
 export function MemberTable({ family: f, highlight, onOpen }: { family: Family; highlight?: string; onOpen: (i: number) => void }) {
   return (
-    <table className="w-full text-sm">
+    <ScrollBox label="Tabel, geser ke samping">
+    <table className="sticky-first w-full text-sm whitespace-nowrap">
       <thead>
         <tr className="border-b border-line text-left text-quiet">
           <th className="py-2 font-normal">Nama</th>
@@ -182,7 +187,7 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
         {f.members.map((m, i) => {
           const c = m.customer
           return (
-            <tr key={c.cif} className={cn("border-b border-line last:border-0", highlight === c.cif && "bg-accent-soft")}>
+            <tr key={c.cif} data-highlight={highlight === c.cif || undefined} className={cn("border-b border-line last:border-0", highlight === c.cif && "bg-accent-soft")}>
               <td className="py-3">
                 <span className="block font-semibold">{c.name}</span>
                 {(isMinor(c) || isStale(c)) && (
@@ -209,6 +214,7 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
         })}
       </tbody>
     </table>
+    </ScrollBox>
   )
 }
 
@@ -271,12 +277,12 @@ export function MemberDrawer({ family: f, index, onChange }: { family: Family; i
     >
       {m && (
         <div className="flex h-full flex-col">
-          <div className="flex items-center gap-3 border-b border-line px-8 py-5">
-            <div className="flex-1">
+          <div className="flex items-center gap-1 border-b border-line px-4 py-4 sm:gap-3 sm:px-8 sm:py-5">
+            <div className="min-w-0 flex-1">
               <p className="text-sm text-quiet">{relationLabel(m)}</p>
               <h2 id="drawer-title" tabIndex={-1} autoFocus className="heading-3 outline-none">CPS {m.customer.name}</h2>
             </div>
-            <span className="num text-sm text-quiet">{index! + 1} dari {n}</span>
+            <span className="num hidden text-sm text-quiet sm:inline">{index! + 1} dari {n}</span>
             <Button variant="quiet" size="icon" aria-label="Anggota sebelumnya" onClick={() => onChange((index! - 1 + n) % n)}>
               <ChevronLeft className="size-5" />
             </Button>
@@ -287,7 +293,7 @@ export function MemberDrawer({ family: f, index, onChange }: { family: Family; i
               <X className="size-5" />
             </Button>
           </div>
-          <div className="flex-1 overflow-y-auto overscroll-contain px-8 py-6">
+          <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-5 sm:px-8 sm:py-6">
             <CpsView key={m.customer.cif} customer={m.customer} />
           </div>
         </div>

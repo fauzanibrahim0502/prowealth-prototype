@@ -103,7 +103,7 @@ export function Legend({ rows, total, active, setActive, onPick, canOpen, open }
   onPick?: (k: string) => void; canOpen?: (k: string) => boolean; open?: string | null
 }) {
   return (
-    <ul className="flex min-w-0 flex-1 flex-col text-sm" onMouseLeave={() => setActive(null)}>
+    <ul className="flex w-full min-w-0 flex-1 flex-col text-sm" onMouseLeave={() => setActive(null)}>
       {rows.map((s) => {
         const opens = canOpen?.(s.key) ?? false
         return (
@@ -113,7 +113,7 @@ export function Legend({ rows, total, active, setActive, onPick, canOpen, open }
             onClick={() => onPick?.(s.key)}
             aria-expanded={opens ? open === s.key : undefined}
             className={cn(
-              "flex items-center gap-3 rounded-md border-b border-line px-2 py-2 transition-opacity duration-150 last:border-0",
+              "flex items-center gap-3 border-b border-line py-3 transition-opacity duration-150 last:border-0",
               active && active !== s.key && "opacity-40",
               opens && "cursor-pointer",
             )}
@@ -150,8 +150,8 @@ export function ShareChart({ title, rows, total }: { title: ReactNode; rows: { k
   const [active, setActive] = useState<string | null>(null)
   const slices = toSlices(rows.filter((r) => r.v > 0))
   return (
-    <section className="flex flex-col gap-3 self-start">
-      <div className="flex items-center justify-between gap-4">
+    <section className="@container flex min-w-0 flex-col gap-3 self-start">
+      <div className="flex flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 className="heading-3 flex items-center gap-1">{title}</h3>
         <ModeSwitch mode={mode} setMode={setMode} label="Tampilan komposisi" />
       </div>
@@ -169,7 +169,7 @@ export function ShareChart({ title, rows, total }: { title: ReactNode; rows: { k
           </tbody>
         </table>
       ) : (
-        <div className="flex items-center gap-6 py-2">
+        <div className="flex flex-col items-center gap-6 py-2 @md:flex-row">
           <Donut rows={slices} total={total} active={active} setActive={setActive} small />
           <Legend rows={slices} total={total} active={active} setActive={setActive} />
         </div>

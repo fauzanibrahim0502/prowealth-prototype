@@ -170,11 +170,17 @@ export function Money({ value, full, className }: { value: string; full: string;
 }
 
 /** One row of headline figures, all at the same size. */
-export function Kpis({ items, className }: { items: { label: string; value: string; full: string }[]; className?: string }) {
+/**
+ * KPI row   Type: reflow
+ * | narrow | 2 columns, no dividers                      |
+ * | wide   | one row, hairline dividers ("divider" class) |
+ * The caller passes the grid columns and the divider class for the same breakpoint.
+ */
+export function Kpis({ items, className, divider }: { items: { label: string; value: string; full: string }[]; className?: string; divider?: string }) {
   return (
-    <dl className={cn("grid grid-cols-2 gap-x-8 gap-y-6", className)}>
+    <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-8", className)}>
       {items.map((k, i) => (
-        <div key={k.label} className={cn("flex flex-col", i > 0 && "border-l border-line pl-6")}>
+        <div key={k.label} className={cn("flex min-w-0 flex-col", i > 0 && divider)}>
           <dt className="flex-1 text-sm text-quiet">{k.label}</dt>
           <dd className="mt-1 text-2xl font-semibold tracking-tight">
             <Money value={k.value} full={k.full} />
@@ -265,5 +271,17 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
         {children}
       </Floating>
     </span>
+  )
+}
+
+/**
+ * Sideways scroll box for wide tables. Focusable and named, so keyboard users can scroll it with the arrow keys.
+ * Phones scroll, wide screens never do (see .table-scroll and .sticky-first in styles.css).
+ */
+export function ScrollBox({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
+  return (
+    <div role="region" aria-label={label} tabIndex={0} className={cn("table-scroll rounded-sm", className)}>
+      {children}
+    </div>
   )
 }

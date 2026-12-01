@@ -29,7 +29,9 @@ function Tabs({ tab, setTab, count }: { tab: Tab; setTab: (t: Tab) => void; coun
     document.getElementById(`tab-${next}`)?.focus()
   }
   return (
-    <div role="tablist" aria-label="Tampilan nasabah" onKeyDown={onKey} className="no-print flex gap-1 border-b border-line">
+    <div className="no-print border-b border-line">
+    {/* Tabs: one row that scrolls sideways when it does not fit. */}
+    <div role="tablist" aria-label="Tampilan nasabah" onKeyDown={onKey} className="relative -mb-px flex gap-1 overflow-x-auto [scrollbar-width:none]">
       {TABS.map((t) => (
         <button
           key={t}
@@ -40,7 +42,7 @@ function Tabs({ tab, setTab, count }: { tab: Tab; setTab: (t: Tab) => void; coun
           tabIndex={tab === t ? 0 : -1}
           onClick={() => setTab(t)}
           className={cn(
-            "-mb-px flex items-center gap-2 border-b-2 px-5 py-3 text-base font-semibold transition-colors duration-150",
+            "flex shrink-0 items-center gap-2 border-b-2 px-3 py-3 text-base font-semibold whitespace-nowrap transition-colors duration-150 sm:px-5",
             tab === t ? "border-accent text-accent" : "border-transparent text-quiet hover:text-text",
           )}
         >
@@ -48,13 +50,15 @@ function Tabs({ tab, setTab, count }: { tab: Tab; setTab: (t: Tab) => void; coun
         </button>
       ))}
     </div>
+    </div>
   )
 }
 
 function Identity({ f }: { f: Family }) {
   const a = f.anchor
+  // Header   Type: reflow  | < 768px: name block, then dates below | 768px+: dates on the right
   return (
-    <div className="flex flex-wrap items-center gap-x-6 gap-y-4">
+    <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <div className="-ml-2 flex items-center gap-1">
           <Link
@@ -84,7 +88,7 @@ function Identity({ f }: { f: Family }) {
           <span>{a.branch}</span>
         </p>
       </div>
-      <div className="flex flex-col gap-1 text-right text-sm text-quiet">
+      <div className="flex flex-col gap-1 text-sm text-quiet md:text-right">
         <span>Data CPS per <span className="font-semibold text-text">{date(a.cpsAsOf)}</span></span>
         <span>Hubungan keluarga diperbarui <span className="font-semibold text-text">{date(f.link.refreshedAt)}</span></span>
         <span>Persetujuan nasabah: <Chip tone={CONSENT[f.link.consent.status][1]}>{CONSENT[f.link.consent.status][0]}</Chip></span>

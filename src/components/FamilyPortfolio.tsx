@@ -4,7 +4,7 @@ import { pct, rp, rpFull, shortName } from "@/lib/format"
 import { productLabel } from "./CpsView"
 import { ShareChart } from "./charts"
 import { PrintMenu } from "./PrintReport"
-import { Chip, InfoTip, Kpis, Money, statusLabel } from "./ui"
+import { ScrollBox, Chip, InfoTip, Kpis, Money, statusLabel } from "./ui"
 
 const groupTotals = (p: ReturnType<typeof byProduct>) => {
   const out = Object.fromEntries(PRODUCT_GROUPS.map((g) => [g, 0])) as Record<ProductGroup, number>
@@ -24,7 +24,8 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
     <div className="flex flex-col gap-10">
       <div className="flex flex-wrap items-start gap-8">
         <Kpis
-          className="flex-1 lg:grid-cols-5"
+          className="flex-1 basis-full xl:basis-0 xl:grid-cols-5"
+          divider="xl:border-l xl:border-line xl:pl-6"
           items={[
             { label: "Total dana keluarga", value: rp(f.total), full: rpFull(f.total) },
             { label: "Jumlah anggota", value: `${n} orang`, full: `${n - 1} anggota dan UBO` },
@@ -52,9 +53,10 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
         />
       </div>
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <caption className="heading-3 mb-3 text-left">Matriks konsolidasi</caption>
+      <section className="flex min-w-0 flex-col gap-3">
+        <h3 className="heading-3">Matriks konsolidasi</h3>
+      <ScrollBox label="Tabel, geser ke samping">
+        <table className="sticky-first w-full text-sm whitespace-nowrap">
           <thead>
             <tr className="border-b border-line text-left text-quiet">
               <th className="py-2 font-normal">Produk</th>
@@ -97,7 +99,8 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
             </tr>
           </tbody>
         </table>
-      </div>
+      </ScrollBox>
+      </section>
 
       <Offers family={f} />
     </div>
@@ -108,7 +111,7 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
 function Offers({ family: f }: { family: Family }) {
   const list = offers(f)
   return (
-    <section className="flex flex-col gap-3">
+    <section className="flex min-w-0 flex-col gap-3">
       <h3 className="heading-3 flex items-center gap-1">
         Peluang penawaran produk investasi
         <InfoTip label="Peluang penawaran produk investasi">
@@ -116,8 +119,8 @@ function Offers({ family: f }: { family: Family }) {
         </InfoTip>
       </h3>
       {list.length ? (
-        <div className="overflow-x-auto">
-          <table className="w-full text-sm">
+        <ScrollBox label="Tabel, geser ke samping">
+          <table className="sticky-first w-full text-sm whitespace-nowrap">
             <thead>
               <tr className="border-b border-line text-left text-quiet">
                 <th className="py-2 font-normal">Anggota</th>
@@ -141,7 +144,7 @@ function Offers({ family: f }: { family: Family }) {
               ))}
             </tbody>
           </table>
-        </div>
+        </ScrollBox>
       ) : (
         <p className="text-sm">Seluruh anggota telah memiliki produk reksadana dan obligasi.</p>
       )}

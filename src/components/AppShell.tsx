@@ -1,6 +1,6 @@
-import { useState, type ReactNode } from "react"
-import { NavLink } from "react-router"
-import { Bell, ChevronDown, ChevronRight, Circle, Settings, Sun, UserRound } from "lucide-react"
+import { useCallback, useEffect, useState, type ReactNode } from "react"
+import { NavLink, useLocation } from "react-router"
+import { Bell, ChevronDown, ChevronRight, Circle, Menu, Settings, Sun, UserRound } from "lucide-react"
 import { nav, type NavItem } from "@/data/nav"
 import { cn } from "@/lib/cn"
 import { useToast } from "./ui"
@@ -76,52 +76,93 @@ function Item({ item }: { item: NavItem }) {
   )
 }
 
-function Sidebar() {
+/*
+ * Sidebar   Type: transform
+ * | < 1024px | off-canvas drawer, opened by the menu button, closed by the scrim, Esc or navigation |
+ * | 1024px+  | sticky column on the left, menu button hidden                                         |
+ * One component for both: below lg it is fixed and slides in, from lg it sits in the flow.
+ */
+function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
+  const { pathname } = useLocation()
+  useEffect(onClose, [pathname, onClose])
+  useEffect(() => {
+    if (!open) return
+    const esc = (e: KeyboardEvent) => e.key === "Escape" && onClose()
+    addEventListener("keydown", esc)
+    return () => removeEventListener("keydown", esc)
+  }, [open, onClose])
   return (
-    <aside className="no-print sticky top-0 hidden h-dvh w-76 shrink-0 flex-col overflow-y-auto border-r border-line bg-card lg:flex">
-      <Logo />
-      <nav aria-label="Menu utama" className="flex flex-col gap-1 px-3 pb-6">
-        <Item item={nav.dashboard} />
-        <p className="mt-4 mb-1 flex items-center gap-2 px-4 text-xs text-quiet">
-          {nav.section}
-          <span className="h-px flex-1 bg-line" />
-        </p>
-        {nav.items.map((i) => (
-          <Item key={i.label} item={i} />
-        ))}
-      </nav>
-    </aside>
+    <>
+      {open && <button aria-label="Tutup menu" onClick={onClose} className="no-print fixed inset-0 z-(--z-drawer) bg-scrim lg:hidden" />}
+      <aside
+        id="main-menu"
+        className={cn(
+          "no-print fixed inset-y-0 left-0 z-(--z-drawer) flex h-dvh w-76 max-w-[85vw] shrink-0 flex-col overflow-y-auto overscroll-contain border-r border-line bg-card transition-[translate,visibility] duration-200",
+          "lg:sticky lg:top-0 lg:z-auto lg:max-w-none lg:translate-x-0 lg:visible",
+          open ? "translate-x-0 shadow-drawer" : "invisible -translate-x-full",
+        )}
+      >
+        <Logo />
+        <nav aria-label="Menu utama" className="flex flex-col gap-1 px-3 pb-6">
+          <Item item={nav.dashboard} />
+          <p className="mt-4 mb-1 flex items-center gap-2 px-4 text-xs text-quiet">
+            {nav.section}
+            <span className="h-px flex-1 bg-line" />
+          </p>
+          {nav.items.map((i) => (
+            <Item key={i.label} item={i} />
+          ))}
+        </nav>
+      </aside>
+    </>
   )
 }
 
-function TopBar() {
+/*
+ * Top bar   Type: contract
+ * | < 1024px | menu button left, icon pill right, both below the ribbon |
+ * | 1024px+  | icon pill only, top right (today)                         |
+ */
+function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
   const toast = useToast()
   const placeholder = () => toast("Menu ini berada di luar scope simulasi")
   const iconBtn = "grid size-10 place-items-center rounded-full text-text hover:bg-sunken"
   return (
-    <div className="no-print absolute top-4 right-6 z-(--z-topbar) flex items-center gap-1.5 rounded-full bg-card/95 p-1.5 pl-2 shadow-card">
-      <button className={iconBtn} onClick={placeholder} aria-label="Tema">
-        <Sun className="size-5" />
+    <div className="no-print absolute inset-x-4 top-8 z-(--z-topbar) flex items-center justify-between sm:inset-x-6 lg:top-4 lg:justify-end">
+      <button
+        className={cn(iconBtn, "bg-card/95 shadow-card lg:hidden")}
+        aria-label="Buka menu"
+        aria-controls="main-menu"
+        aria-expanded={menuOpen}
+        onClick={onMenu}
+      >
+        <Menu className="size-5" />
       </button>
-      <button className={cn(iconBtn, "relative")} aria-label="Notifikasi" onClick={placeholder}>
-        <Bell className="size-5" />
-        <span className="absolute top-2 right-2 size-2.5 rounded-full bg-dot ring-2 ring-card" />
-      </button>
-      <span className="pl-1" title="Fauzan Ibrahim, Private Banker">
-        <span className="sr-only">Fauzan Ibrahim, Private Banker</span>
-        <span className="relative grid size-10 place-items-center rounded-full bg-text text-card">
-          <UserRound className="size-5" aria-hidden />
-          <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-ok ring-2 ring-card" />
+      <div className="flex items-center gap-1.5 rounded-full bg-card/95 p-1.5 pl-2 shadow-card">
+        <button className={iconBtn} onClick={placeholder} aria-label="Tema">
+          <Sun className="size-5" />
+        </button>
+        <button className={cn(iconBtn, "relative")} aria-label="Notifikasi" onClick={placeholder}>
+          <Bell className="size-5" />
+          <span className="absolute top-2 right-2 size-2.5 rounded-full bg-dot ring-2 ring-card" />
+        </button>
+        <span className="pl-1" title="Fauzan Ibrahim, Private Banker">
+          <span className="sr-only">Fauzan Ibrahim, Private Banker</span>
+          <span className="relative grid size-10 place-items-center rounded-full bg-text text-card">
+            <UserRound className="size-5" aria-hidden />
+            <span className="absolute right-0 bottom-0 size-2.5 rounded-full bg-ok ring-2 ring-card" />
+          </span>
         </span>
-      </span>
+      </div>
     </div>
   )
 }
 
 /** First letter in the script face, like "Form Add New Customer" in ProWealth. */
 export function PageBanner({ title }: { title: string }) {
+  // Banner   Type: contract | < 1024px: height follows the title, card starts one gutter below it (16px, 24px from 640px) | 1024px+: fixed 17rem photo band (today)
   return (
-    <header className="banner relative h-68 px-8 pt-20">
+    <header className="banner relative px-4 pt-24 pb-24 sm:px-6 sm:pb-26 lg:h-68 lg:px-8 lg:pt-20 lg:pb-0">
       <h1 className="text-3xl font-normal tracking-tight text-text">
         <span className="font-script text-5xl font-normal">{title[0]}</span>
         {title.slice(1)}
@@ -131,13 +172,15 @@ export function PageBanner({ title }: { title: string }) {
 }
 
 export function AppShell({ children }: { children: ReactNode }) {
+  const [menu, setMenu] = useState(false)
+  const closeMenu = useCallback(() => setMenu(false), [])
   return (
     <div className="flex min-h-dvh bg-page">
-      <Sidebar />
+      <Sidebar open={menu} onClose={closeMenu} />
       <main className="relative flex min-h-dvh min-w-0 flex-1 flex-col">
-        <TopBar />
+        <TopBar onMenu={() => setMenu(true)} menuOpen={menu} />
         {children}
-        <footer className="mt-auto px-8 pt-2 pb-6 text-center text-xs text-quiet">Prototype untuk kajian, bukan production system.</footer>
+        <footer className="mt-auto px-4 pt-2 pb-6 text-center text-xs text-quiet sm:px-8">Prototype untuk kajian, bukan production system.</footer>
       </main>
       <SimRibbon />
     </div>
@@ -158,7 +201,7 @@ export function Page({ children, className }: { children: ReactNode; className?:
   return (
     <>
       <PageBanner title="Family Customer View" />
-      <section className={cn("relative mx-8 -mt-20 mb-8 rounded-lg bg-card p-8 shadow-card", className)}>{children}</section>
+      <section className={cn("relative mx-4 -mt-20 mb-8 rounded-lg bg-card p-5 shadow-card sm:mx-6 sm:p-6 lg:mx-8 lg:p-8", className)}>{children}</section>
     </>
   )
 }

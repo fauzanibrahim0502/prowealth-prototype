@@ -38,6 +38,8 @@
   --z-topbar: 10;
   --z-tooltip: 20;
   --z-ribbon: 40;
+  --z-drawer: 45;
+  --z-sticky: 1;
   --z-toast: 50;
   --page: oklch(0.973 0.006 252);
   --card: oklch(0.995 0.003 252);
@@ -158,4 +160,39 @@
   font-size: var(--text-lg);
   font-weight: 600;
   line-height: 1.4;
+}
+
+/*
+ * Wide tables   Type: reflow
+ * | narrow | scroll sideways inside .table-scroll, first column pinned (.sticky-first) |
+ * | wide   | full table, nothing scrolls                                              |
+ */
+@layer components {
+  /* position: relative keeps absolutely positioned children (screen-reader labels) inside the scroll box. */
+  .table-scroll {
+    position: relative;
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+  }
+  /* Phones: the pinned column wraps and stays narrow, with a hairline at its edge. 768px+: one line, no cap. */
+  .sticky-first :where(th, td):first-child {
+    position: sticky;
+    left: 0;
+    z-index: var(--z-sticky);
+    background: var(--card);
+    padding-right: 1rem;
+    max-width: 9rem;
+    white-space: normal;
+    box-shadow: inset -1px 0 0 var(--line);
+  }
+  @media (min-width: 48rem) {
+    .sticky-first :where(th, td):first-child {
+      max-width: none;
+      white-space: nowrap;
+      box-shadow: none;
+    }
+  }
+  .sticky-first tr[data-highlight] > td:first-child {
+    background: var(--accent-soft);
+  }
 }

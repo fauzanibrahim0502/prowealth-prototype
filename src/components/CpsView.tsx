@@ -7,7 +7,7 @@ import { bondsOf, type BondHolding } from "@/data/bonds"
 import { cpsSummary, findCustomer, isMinor, isStale, PRODUCTS } from "@/lib/family"
 import { date, maskAccount, maskCif, pct, rp, rpFull } from "@/lib/format"
 import { cn } from "@/lib/cn"
-import { Chip, InfoTip, Kpis, Money, Peek, SegmentChip, StatusChip } from "./ui"
+import { ScrollBox, Chip, InfoTip, Kpis, Money, Peek, SegmentChip, StatusChip } from "./ui"
 import { Bar, CATEGORICAL, Donut, Legend, ModeSwitch } from "./charts"
 
 export const productLabel = (p: Product) => p.replace("RD ", "Reksadana ")
@@ -17,7 +17,7 @@ const unitFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maxim
 /** Fund-level holdings behind one reksadana row. Names and managers are real, figures are illustrative. */
 function FundDetail({ holdings }: { holdings: Holding[] }) {
   return (
-    <table className="w-full table-fixed text-sm">
+    <table className="w-full min-w-lg table-fixed text-sm">
       <Cols widths={[37, 18, 13, 14, 18]} />
       <thead>
         <tr className="border-b border-line text-left text-quiet">
@@ -65,7 +65,7 @@ const couponFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, max
 /** Bond series behind the Obligasi row. Series and coupons are real 2026 SBN ritel, holdings are illustrative. */
 function BondDetail({ bonds }: { bonds: BondHolding[] }) {
   return (
-    <table className="w-full table-fixed text-sm">
+    <table className="w-full min-w-lg table-fixed text-sm">
       <Cols widths={[46, 16, 18, 20]} />
       <thead>
         <tr className="border-b border-line text-left text-quiet">
@@ -118,8 +118,8 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
   // One fixed color per product, so a product keeps its color for every customer.
   const slices = rows.map(({ p, v }) => ({ key: p, label: productLabel(p), v, color: CATEGORICAL[PRODUCTS.indexOf(p)] }))
   return (
-    <section className="flex flex-col gap-3">
-      <div className="flex min-h-10 items-center justify-between gap-4">
+    <section className="@container flex min-w-0 flex-col gap-3">
+      <div className="flex min-h-10 flex-wrap items-center justify-between gap-x-4 gap-y-2">
         <h3 className="heading-3">Komposisi produk</h3>
         <ModeSwitch mode={mode} setMode={setMode} label="Tampilan komposisi" />
       </div>
@@ -130,7 +130,7 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
               <th className="py-2 font-normal">Produk</th>
               <th className="py-2 text-right font-normal">Saldo</th>
               <th className="w-16 py-2 text-right font-normal">Porsi</th>
-              <th className="w-1/3 py-2 font-normal">
+              <th className="hidden w-1/3 py-2 font-normal @md:table-cell">
                 <span className="sr-only">Grafik porsi</span>
               </th>
             </tr>
@@ -155,14 +155,14 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
                   </td>
                 <td className="py-3 text-right font-semibold"><Money value={rp(v)} full={rpFull(v)} /></td>
                 <td className="num py-3 text-right text-quiet">{pct(v / total)}</td>
-                <td className="py-3"><Bar share={v / total} /></td>
+                <td className="hidden py-3 @md:table-cell"><Bar share={v / total} /></td>
                 </tr>
                 {open === p && (
                   <tr className="border-b border-line">
                     <td colSpan={4} className="pb-4">
-                      <div className="border-l-2 border-accent pl-4">
+                      <ScrollBox label="Rincian produk" className="border-l-2 border-accent pl-4">
                         {detail(p)}
-                      </div>
+                      </ScrollBox>
                     </td>
                   </tr>
                 )}
@@ -171,7 +171,7 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
           </tbody>
         </table>
       ) : (
-        <div className="flex items-center gap-6 py-2">
+        <div className="flex flex-col items-center gap-6 py-2 @md:flex-row">
           <Donut rows={slices} total={total} active={active} setActive={setActive} onPick={(k) => toggle(k as Product)} />
           <Legend
             rows={slices}
@@ -185,10 +185,10 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
         </div>
       )}
       {mode === "pie" && open && (
-        <div className="border-l-2 border-accent pl-4">
+        <ScrollBox label="Rincian produk" className="border-l-2 border-accent pl-4">
           <h4 className="heading-3 mb-1">{productLabel(open)}</h4>
           {detail(open)}
-        </div>
+        </ScrollBox>
       )}
     </section>
   )
@@ -222,6 +222,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
 
       <Kpis
         className="@3xl:grid-cols-4"
+        divider="@3xl:border-l @3xl:border-line @3xl:pl-6"
         items={[
           ["Total dana kelolaan", s.total],
           ["Dana pihak ketiga", s.dpk],
@@ -233,7 +234,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
       <div className="grid gap-10 @5xl:grid-cols-2">
         <Composition products={s.products} total={s.total} accounts={c.accounts} />
 
-        <section className="flex flex-col gap-3">
+        <section className="flex min-w-0 flex-col gap-3">
           <h3 className="heading-3 flex min-h-10 items-center gap-1">
             Daftar rekening dan produk
             <InfoTip label="Daftar rekening dan produk">
@@ -243,7 +244,8 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
               )}
             </InfoTip>
           </h3>
-          <table className="w-full text-sm">
+          <ScrollBox label="Tabel, geser ke samping">
+          <table className="sticky-first w-full text-sm whitespace-nowrap">
             <thead>
               <tr className="border-b border-line text-left text-quiet">
                 <th className="py-2 font-normal">Produk</th>
@@ -275,6 +277,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
               ))}
             </tbody>
           </table>
+          </ScrollBox>
         </section>
       </div>
 
