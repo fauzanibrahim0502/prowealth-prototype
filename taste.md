@@ -67,6 +67,7 @@ slots:
 
 ## do
 
+- Make every hover darker than the surface under it, never lighter. Use the `hover` token (a 7% dark layer) on any surface.
 - Put accent blue only on the active nav item, the one primary button per screen, the active tab, the stepper, and links.
 - Show every rupiah value as `Rp38,4 M` with tabular digits and the full value in a tooltip.
 - Keep the "Simulasi konsep, data fiktif" ribbon visible on every screen.

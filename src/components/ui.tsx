@@ -256,7 +256,7 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
         type="button"
         aria-label={`Keterangan ${label}`}
         aria-describedby={id}
-        className="grid size-6 place-items-center rounded-full text-quiet transition-colors duration-150 hover:bg-sunken hover:text-text"
+        className="grid size-6 place-items-center rounded-full text-quiet transition-colors duration-150 hover:bg-hover hover:text-text"
         {...handlers}
       >
         <Info className="size-4" aria-hidden />

@@ -64,6 +64,8 @@
   --danger-soft: oklch(0.95 0.03 27);
   --dot: oklch(0.65 0.2 15);
   --scrim: oklch(0.2 0.04 262 / 0.4);
+  /* Hover rule: a hover is always darker than the surface under it. A translucent dark layer works on every surface. */
+  --hover: oklch(0.25 0.04 262 / 0.07);
   /* banner wash, sampled: light grey left (#D1D1D5), photo right */
   --wash: oklch(0.95 0.004 285);
 }
@@ -93,6 +95,7 @@
   --color-danger-soft: var(--danger-soft);
   --color-dot: var(--dot);
   --color-scrim: var(--scrim);
+  --color-hover: var(--hover);
   --color-wash: var(--wash);
   --color-transparent: transparent;
   --color-current: currentColor;
