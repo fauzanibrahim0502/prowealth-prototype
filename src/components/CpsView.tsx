@@ -91,13 +91,12 @@ function FundDetail({ holdings }: { holdings: Holding[] }) {
 const priceFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const priceTag = (p: number) => (p === 100 ? "Par" : p > 100 ? "Premium" : "Diskon")
 
-/** Bond series behind the Obligasi row, at purchase and at today's price. Series and coupons are real 2026 SBN ritel, the rest is illustrative. */
+/** Bond series behind the Obligasi row, at purchase and at today's price. Columns size to their content and never wrap, so the table scrolls instead of squeezing. Series and coupons are real 2026 SBN ritel, the rest is illustrative. */
 function BondDetail({ bonds }: { bonds: BondHolding[] }) {
   const sum = (k: "nominal" | "paid" | "market") => bonds.reduce((s, b) => s + b[k], 0)
   const th = "py-2 text-right font-normal whitespace-nowrap"
   return (
-    <table className="w-full min-w-6xl table-fixed text-sm">
-      <Cols widths={[12, 5, 8, 7, 7, 11, 11, 5, 6, 11, 6, 11]} />
+    <table className="w-full text-sm whitespace-nowrap">
       <thead>
         <tr className={detailHead}>
           <th className="py-2 font-normal">Seri</th>
@@ -118,7 +117,7 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
         {bonds.map((b) => (
           <tr key={b.bond.series} className="border-b border-line">
             <td className="py-2">
-              <span className="flex flex-wrap items-center gap-2">
+              <span className="flex items-center gap-2">
                 {b.bond.series}
                 <Chip tone={b.bond.tradable ? "blue" : "slate"}>{b.bond.tradable ? "Tradeable" : "Non-tradeable"}</Chip>
               </span>
@@ -164,8 +163,7 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
   const value = stocks.reduce((s, x) => s + x.value, 0)
   const th = "py-2 text-right font-normal whitespace-nowrap"
   return (
-    <table className="w-full min-w-4xl table-fixed text-sm">
-      <Cols widths={[24, 10, 10, 13, 10, 13, 13, 7]} />
+    <table className="w-full text-sm whitespace-nowrap">
       <thead>
         <tr className={detailHead}>
           <th className="py-2 font-normal">Kode · nama produk</th>
