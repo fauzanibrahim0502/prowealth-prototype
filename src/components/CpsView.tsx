@@ -68,7 +68,7 @@ function FundDetail({ holdings, asOf }: { holdings: Holding[]; asOf: string }) {
           <th className="py-2 text-right font-normal">Nominal beli</th>
           <th className="py-2 text-right font-normal whitespace-nowrap">NAB/unit terkini</th>
           <th className="py-2 text-right font-normal">Nilai pasar</th>
-          <th className="py-2 text-right font-normal whitespace-nowrap">Untung/rugi</th>
+          <th className="py-2 text-right font-normal whitespace-nowrap">PNL</th>
         </tr>
       </thead>
       <tbody>
@@ -295,7 +295,7 @@ function Composition({ products, total, accounts, asOf }: { products: Record<Pro
         <h3 className="heading-3 flex items-center gap-1">
           Komposisi produk
           <InfoTip label="Rincian reksadana dan obligasi">
-            <p>Buka Reksadana, Obligasi, BRIDS - Stock, atau Bancassurance untuk melihat rinciannya. Nama reksa dana, manajer investasi, seri SBN, kupon, dan kode saham sesuai produk yang dipasarkan BRI. BRIDS - Stock adalah saham yang dibeli nasabah melalui BRI Danareksa Sekuritas. Unit, NAB beli dan terkini, untung/rugi, harga, nomor polis, dan nominal merupakan angka ilustratif.</p>
+            <p>Buka Reksadana, Obligasi, BRIDS - Stock, atau Bancassurance untuk melihat rinciannya. Nama reksa dana, manajer investasi, seri SBN, kupon, dan kode saham sesuai produk yang dipasarkan BRI. BRIDS - Stock adalah saham yang dibeli nasabah melalui BRI Danareksa Sekuritas. Unit, NAB beli dan terkini, PNL, harga, nomor polis, dan nominal merupakan angka ilustratif.</p>
           </InfoTip>
         </h3>
         <ModeSwitch mode={mode} setMode={setMode} label="Tampilan komposisi" />
