@@ -29,7 +29,7 @@ const SPREAD: Partial<Record<Product, number>> = { Tabungan: 0.02, Giro: 0.025, 
 const PERKS = [
   { item: "Golden Bird", unit: 450_000, uses: { Private: 12, Prioritas: 4 } },
   { item: "Airport lounge", unit: 350_000, uses: { Private: 18, Prioritas: 6 } },
-  { item: "Hadiah dan event nasabah", unit: 2_500_000, uses: { Private: 6, Prioritas: 1 } },
+  { item: "Event dan hadiah", unit: 2_500_000, uses: { Private: 6, Prioritas: 1 } },
 ] as const
 
 /**

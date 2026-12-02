@@ -184,9 +184,20 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
             <span className="inline-flex items-center gap-1">
               Revenue YTD
               <InfoTip label="Revenue, cost, CPA, dan CIR">
-                <p>Revenue YTD adalah fee based income (FBI) YTD ditambah liability spread YTD. Cost adalah biaya layanan yang BRI berikan kepada nasabah, misalnya Golden Bird dan airport lounge.</p>
-                <p>CPA (customer profitability analysis) adalah revenue dikurangi cost. CIR (cost to income ratio) adalah (revenue − CPA) / revenue.</p>
-                <p>Liability spread dan cost merupakan angka ilustratif.</p>
+                <ul className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
+                  {[
+                    ["Revenue", "FBI + liability spread"],
+                    ["Cost", "Golden Bird, lounge, event"],
+                    ["CPA", "revenue − cost"],
+                    ["CIR", "(revenue − CPA) / revenue"],
+                  ].map(([k, v]) => (
+                    <li key={k} className="contents">
+                      <span>{k}:</span>
+                      <span>{v}</span>
+                    </li>
+                  ))}
+                </ul>
+                <p className="opacity-70">Angka ilustratif.</p>
               </InfoTip>
             </span>
           </th>
@@ -220,10 +231,10 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
               <td className="hidden py-3 text-quiet 2xl:table-cell">{c.pb}</td>
               <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={rp(m.total)} full={rpFull(m.total)} /></td>
               <td className="py-3 text-right whitespace-nowrap">
-                <Money value={rp(p.revenue)} full={`FBI ${rpFull(p.fbi)} + liability spread ${rpFull(p.spread)}`} />
+                <Money value={rp(p.revenue)} full={rpFull(p.revenue)} parts={[["FBI", rpFull(p.fbi)], ["Liability spread", rpFull(p.spread)]]} />
               </td>
               <td className="py-3 text-right whitespace-nowrap">
-                {p.cost ? <Money value={rp(p.cost)} full={p.costs.map((x) => `${x.item} ${x.uses}× ${rpFull(x.amount)}`).join(", ")} /> : <span className="text-quiet">–</span>}
+                {p.cost ? <Money value={rp(p.cost)} full={rpFull(p.cost)} parts={p.costs.map((x) => [`${x.item} (${x.uses}×)`, rpFull(x.amount)])} /> : <span className="text-quiet">–</span>}
               </td>
               <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={signed(p.cpa)} full={signed(p.cpa, rpFull)} /></td>
               <td className="num py-3 text-right">{p.cir === null ? <span className="text-quiet">–</span> : pct(p.cir)}</td>

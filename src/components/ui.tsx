@@ -1,5 +1,5 @@
 import type { ComponentProps, ReactNode } from "react"
-import { createContext, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react"
+import { createContext, Fragment, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react"
 import { Eye, EyeOff, Info } from "lucide-react"
 import { cn } from "@/lib/cn"
 import type { CustomerStatus, Segment } from "@/data/types"
@@ -135,7 +135,7 @@ function useHover() {
 }
 
 /** Hover or focus shows the text. Focusable only when it explains something, not on every number. */
-export function Tip({ tip, children, focusable }: { tip: string; children: ReactNode; focusable?: boolean }) {
+export function Tip({ tip, children, focusable }: { tip: ReactNode; children: ReactNode; focusable?: boolean }) {
   const id = useId()
   const anchor = useRef<HTMLElement>(null)
   const { open, close, handlers } = useHover()
@@ -157,13 +157,26 @@ export function Tip({ tip, children, focusable }: { tip: string; children: React
   )
 }
 
-/** Short value with the full rupiah in a tooltip. Screen readers get the full value. */
-export function Money({ value, full, className }: { value: string; full: string; className?: string }) {
+/**
+ * Short value with the full rupiah in a tooltip. Screen readers get the full value.
+ * With `parts`, the tooltip lists what the value is made of, one label and value per line.
+ */
+export function Money({ value, full, parts, className }: { value: string; full: string; parts?: [string, string][]; className?: string }) {
+  const tip = parts ? (
+    <span className="grid grid-cols-[auto_auto] gap-x-4 gap-y-1 py-0.5 text-left">
+      {parts.map(([label, v]) => (
+        <Fragment key={label}>
+          <span>{label}:</span>
+          <span className="num text-right">{v}</span>
+        </Fragment>
+      ))}
+    </span>
+  ) : full
   return (
     <span className={cn("num", className)}>
-      <Tip tip={full}>
+      <Tip tip={tip}>
         <span aria-hidden>{value}</span>
-        <span className="sr-only">{full}</span>
+        <span className="sr-only">{parts ? parts.map(([l, v]) => `${l}: ${v}`).join(", ") : full}</span>
       </Tip>
     </span>
   )
