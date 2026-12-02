@@ -2,8 +2,9 @@ import { describe, expect, it } from "vitest"
 import { holdingsOf } from "@/data/funds"
 import { bondsOf } from "@/data/bonds"
 import { stocksOf } from "@/data/stocks"
-import { policiesOf } from "@/data/insurance"
+import { policiesOf, policyValue } from "@/data/insurance"
 import { customers, familyLinks } from "@/data/customers"
+import { rp } from "@/lib/format"
 import { buildFamily, findCustomer, isMinor, isStale, lookup, offers, PERIODS, PRODUCTS, profitability, simulateRefresh } from "./family"
 
 const M = 1e9
@@ -16,13 +17,14 @@ describe("AC-05 consistency: family total = Σ members − joint duplicates = Σ
     ["Family G", "0034567801", 44.5],
   ])("%s", (_, cif, expected) => {
     const f = buildFamily(cif)
-    expect(f.total).toBeCloseTo(expected * M, -3)
-    expect(f.total).toBeCloseTo(f.sumOfMemberTotals - sum(f.jointDuplicates.map((d) => d.duplicateIDR)), -3)
-    expect(f.total).toBeCloseTo(sum(PRODUCTS.map((p) => f.products[p])), -3)
+    // The screen shows the total to one decimal in miliar. The parts must add up to the rupiah.
+    expect(rp(f.total)).toBe(rp(expected * M))
+    expect(f.total).toBe(f.sumOfMemberTotals - sum(f.jointDuplicates.map((d) => d.duplicateIDR)))
+    expect(f.total).toBe(sum(PRODUCTS.map((p) => f.products[p])))
   })
 
-  it("Family A member totals match the PRD", () => {
-    expect(buildFamily("0012345678").members.map((m) => m.total / M)).toEqual([38.4, 4.2, 0.6, 2.1].map((x) => expect.closeTo(x, 6)))
+  it("Family A member totals show as in the PRD", () => {
+    expect(buildFamily("0012345678").members.map((m) => rp(m.total))).toEqual([38.4, 4.2, 0.6, 2.1].map((x) => rp(x * M)))
   })
 })
 
@@ -135,10 +137,10 @@ describe("bond drilldown", () => {
     expect([sr.bond.series, sr.paid, sr.market]).toEqual(["SR024T5", 2_271_250_000, 2_308_050_000])
     expect(sr.ytmBuy).toBeCloseTo(0.062, 3)
   })
-  it("non-tradeable series stay at par", () => {
+  it("non-tradeable series are bought at par and have no market price", () => {
     const all = customers.flatMap((c) => c.accounts).flatMap(bondsOf).filter((b) => !b.bond.tradable)
     expect(all.length).toBeGreaterThan(0)
-    expect(all.every((b) => b.buyPrice === 100 && b.marketPrice === 100 && b.paid === b.nominal)).toBe(true)
+    expect(all.every((b) => b.buyPrice === 100 && b.marketPrice === null && b.paid === b.nominal && b.market === b.nominal)).toBe(true)
   })
   it("bond series add up to every obligasi balance in whole juta", () => {
     for (const c of customers)
@@ -154,7 +156,7 @@ describe("bond drilldown", () => {
     const polis = accounts.filter((a) => a.product === "Bancassurance")
     expect(stock.length && polis.length).toBeTruthy()
     for (const a of stock) expect(sum(stocksOf(a).map((s) => s.value))).toBe(a.balanceIDR)
-    for (const a of polis) expect(sum(policiesOf(a).map((p) => p.investment + p.cashValue))).toBe(a.balanceIDR)
+    for (const a of polis) expect(sum(policiesOf(a).map(policyValue))).toBe(a.balanceIDR)
   })
 })
 

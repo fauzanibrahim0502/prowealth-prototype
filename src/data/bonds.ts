@@ -1,4 +1,5 @@
 import type { Account } from "./types"
+import { NOW, toIndex, toMonth } from "./months"
 
 // Retail government bond (SBN ritel) series issued in 2026 and distributed by BRI through BRImo, SBN Online
 // and branches (researched 30 Nov 2026: OCBC 2026 SBN schedule, Kontan on BRI ORI030 and SBR015,
@@ -31,22 +32,14 @@ export interface BondHolding {
   buyMonth: string
   /** Prices in % of face value. Par = 100, premium above, discount below. */
   buyPrice: number
-  marketPrice: number
-  /** Face value × price. */
+  /** None for SBR and ST: they cannot be sold, so they have no market price, no current yield and no PNL. */
+  marketPrice: number | null
+  /** Face value × price. A series with no market price is worth its face value, which is what it pays back. */
   paid: number
   market: number
   ytmBuy: number
-  ytmNow: number
+  ytmNow: number | null
 }
-
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "Mei", "Jun", "Jul", "Agu", "Sep", "Okt", "Nov", "Des"]
-/** Months since year 0, so month arithmetic is plain subtraction. */
-const toIndex = (m: string) => {
-  const [mon, year] = m.split(" ")
-  return Number(year) * 12 + MONTHS.indexOf(mon)
-}
-const toMonth = (i: number) => `${MONTHS[i % 12]} ${Math.floor(i / 12)}`
-const NOW = toIndex("Nov 2026")
 
 /** Approximate yield to maturity in a year fraction: (coupon + pull to par per year) / average of price and par. */
 const ytm = (coupon: number, price: number, years: number) => (coupon * 100 + (100 - price) / years) / ((100 + price) / 2)
@@ -60,7 +53,7 @@ const FIXED: Record<string, { buyMonth: string; buyPrice: number; marketPrice: n
 const seed = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 11)
 
 /**
- * Prices one holding. SBR and ST do not trade, so they stay at par from issue to today.
+ * Prices one holding. SBR and ST do not trade: they are bought at issue at par and have no market price.
  * ORI and SR are bought at issue at par, or later on the secondary market, and are marked to an illustrative market price.
  */
 function price(a: Account, bond: Bond, nominal: number): BondHolding {
@@ -70,14 +63,14 @@ function price(a: Account, bond: Bond, nominal: number): BondHolding {
   const fixed = FIXED[`${a.id}:${bond.series}`]
   const buyMonth = fixed?.buyMonth ?? toMonth(later ? Math.min(issued + 1 + (s % 4), NOW) : issued)
   const buyPrice = fixed?.buyPrice ?? (later ? [98.75, 99.5, 100.6][s % 3] : 100)
-  const marketPrice = fixed?.marketPrice ?? (bond.tradable ? [101.2, 100.35, 99.6, 102.05][s % 4] : 100)
+  const marketPrice = fixed?.marketPrice ?? (bond.tradable ? [101.2, 100.35, 99.6, 102.05][s % 4] : null)
   const end = toIndex(bond.maturity)
   return {
     bond, nominal, buyMonth, buyPrice, marketPrice,
     paid: Math.round((nominal * buyPrice) / 100),
-    market: Math.round((nominal * marketPrice) / 100),
+    market: marketPrice === null ? nominal : Math.round((nominal * marketPrice) / 100),
     ytmBuy: ytm(bond.coupon, buyPrice, (end - toIndex(buyMonth)) / 12),
-    ytmNow: ytm(bond.coupon, marketPrice, (end - NOW) / 12),
+    ytmNow: marketPrice === null ? null : ytm(bond.coupon, marketPrice, (end - NOW) / 12),
   }
 }
 

@@ -4,7 +4,7 @@ import type { Account, Customer, Product } from "@/data/types"
 import { holdingsOf, type Holding } from "@/data/funds"
 import { bondsOf, type BondHolding } from "@/data/bonds"
 import { stocksOf, type StockHolding } from "@/data/stocks"
-import { policiesOf, type Policy } from "@/data/insurance"
+import { policiesOf, policyValue, type Policy } from "@/data/insurance"
 import { cpsSummary, findCustomer, groupOf, isMinor, isStale, PERIODS, PRODUCT_GROUPS, PRODUCTS, profitability, type Period } from "@/lib/family"
 import { date, maskAccount, maskCif, pct, rp, rpFull } from "@/lib/format"
 import { cn } from "@/lib/cn"
@@ -26,6 +26,8 @@ const detailHead = "border-b border-line text-left text-quiet"
 /** Gain or loss with its sign and colour, and the percentage of the purchase amount under it. */
 function Gain({ value, cost }: { value: number; cost: number }) {
   const g = value - cost
+  // No change has no direction: plain Rp0, no colour and no arrow.
+  if (g === 0) return <span className="num block text-quiet">Rp0</span>
   return (
     <span className={cn("num block", g < 0 ? "text-danger" : "text-ok")}>
       <span className="block">{g < 0 ? "−" : "+"}{rpFull(Math.abs(g))}</span>
@@ -43,6 +45,7 @@ function FundDetail({ holdings }: { holdings: Holding[] }) {
       <thead>
         <tr className={detailHead}>
           <th className="py-2 font-normal">Reksa dana</th>
+          <th className="py-2 font-normal">Bulan beli</th>
           <th className="py-2 font-normal">Unit</th>
           <th className="py-2 font-normal whitespace-nowrap">NAB/unit beli</th>
           <th className="py-2 font-normal">Nominal</th>
@@ -58,6 +61,7 @@ function FundDetail({ holdings }: { holdings: Holding[] }) {
               <span className="block">{h.fund.name}</span>
               <span className="block text-xs text-quiet">{h.fund.manager}</span>
             </td>
+            <td className="num py-2">{h.buyMonth}</td>
             <td className="num py-2">{unitFmt.format(h.units)}</td>
             <td className="num py-2">{unitFmt.format(h.buyNav)}</td>
             <td className="num py-2 whitespace-nowrap">{rpFull(h.cost)}</td>
@@ -70,7 +74,7 @@ function FundDetail({ holdings }: { holdings: Holding[] }) {
       <tfoot>
         <tr className="font-semibold">
           <td className="py-2">Total</td>
-          <td colSpan={2} />
+          <td colSpan={3} />
           <td className="num py-2 whitespace-nowrap">{rpFull(cost)}</td>
           <td />
           <td className="num py-2 whitespace-nowrap">{rpFull(value)}</td>
@@ -92,8 +96,8 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
       <thead>
         <tr className={detailHead}>
           <th className="py-2 font-normal">Seri</th>
-          <th className={th}>Kupon</th>
           <th className={th}>Bulan beli</th>
+          <th className={th}>Kupon</th>
           <th className={th}>Jatuh tempo</th>
           <th className={th}>Harga beli</th>
           <th className={th}>Face value</th>
@@ -114,17 +118,17 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
                 <Chip tone={b.bond.tradable ? "blue" : "slate"}>{b.bond.tradable ? "Tradeable" : "Non-tradeable"}</Chip>
               </span>
             </td>
-            <td className="num py-2">{couponFmt.format(b.bond.coupon * 100)}%</td>
             <td className="num py-2 whitespace-nowrap">{b.buyMonth}</td>
+            <td className="num py-2">{couponFmt.format(b.bond.coupon * 100)}%</td>
             <td className="num py-2 whitespace-nowrap">{b.bond.maturity}</td>
             <td className="num py-2">{priceFmt.format(b.buyPrice)}</td>
             <td className="num py-2 whitespace-nowrap">{rpFull(b.nominal)}</td>
             <td className="num py-2 whitespace-nowrap">{rpFull(b.paid)}</td>
             <td className="num py-2">{couponFmt.format(b.ytmBuy * 100)}%</td>
-            <td className="num py-2">{priceFmt.format(b.marketPrice)}</td>
+            <td className="num py-2">{b.marketPrice === null ? <NA /> : priceFmt.format(b.marketPrice)}</td>
             <td className="num py-2 font-semibold whitespace-nowrap">{rpFull(b.market)}</td>
-            <td className="num py-2">{couponFmt.format(b.ytmNow * 100)}%</td>
-            <td className="py-2 whitespace-nowrap"><Gain value={b.market} cost={b.paid} /></td>
+            <td className="num py-2">{b.ytmNow === null ? <NA /> : `${couponFmt.format(b.ytmNow * 100)}%`}</td>
+            <td className="py-2 whitespace-nowrap">{b.marketPrice === null ? <NA /> : <Gain value={b.market} cost={b.paid} />}</td>
           </tr>
         ))}
       </tbody>
@@ -156,6 +160,7 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
       <thead>
         <tr className={detailHead}>
           <th className="py-2 font-normal">Nama produk</th>
+          <th className={th}>Bulan beli</th>
           <th className={th}>Lot</th>
           <th className={th}>Harga beli (Avg)</th>
           <th className={th}>Nominal</th>
@@ -171,6 +176,7 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
               <span className="block font-semibold">{s.stock.code}</span>
               <span className="block text-xs text-quiet">{s.stock.name}</span>
             </td>
+            <td className="num py-2">{s.buyMonth}</td>
             <td className="num py-2">{idr.format(s.lots)}</td>
             <td className="num py-2 whitespace-nowrap">{rpFull(s.avgPrice)}</td>
             <td className="num py-2 whitespace-nowrap">{rpFull(s.cost)}</td>
@@ -183,7 +189,7 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
       <tfoot>
         <tr className="font-semibold">
           <td className="py-2">Total</td>
-          <td colSpan={2} />
+          <td colSpan={3} />
           <td className="num py-2 whitespace-nowrap">{rpFull(cost)}</td>
           <td />
           <td className="num py-2 whitespace-nowrap">{rpFull(value)}</td>
@@ -194,15 +200,22 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
   )
 }
 
-/** Policies behind the Bancassurance row, with the columns of the ProWealth Bancassurance table. */
+/** A cell that does not apply to this row, for example the NAV of a traditional policy. */
+const NA = () => <span className="text-quiet">–</span>
+
+/** Policies behind the Bancassurance row. A unit link has a NAV and an investment value, a traditional policy a cash value. */
 function PolicyDetail({ policies }: { policies: Policy[] }) {
+  const sum = (pick: (p: Policy) => number) => policies.reduce((s, p) => s + pick(p), 0)
+  const investment = sum((p) => (p.kind === "Unit link" ? p.investment : 0))
+  const cash = sum((p) => (p.kind === "Tradisional" ? p.cashValue : 0))
   return (
     <table className="w-full text-sm whitespace-nowrap">
       <thead>
         <tr className={detailHead}>
-          <th className="py-2 font-normal whitespace-nowrap">Policy number</th>
+          <th className="py-2 font-normal">Policy number</th>
           <th className="py-2 font-normal">Nama produk</th>
-          <th className="py-2 font-normal whitespace-nowrap">Mata uang</th>
+          <th className="py-2 font-normal">Bulan beli</th>
+          <th className="py-2 font-normal">Mata uang</th>
           <th className="py-2 font-normal">NAV</th>
           <th className="py-2 font-normal">Saldo nilai investasi</th>
           <th className="py-2 font-normal">Saldo nilai tunai</th>
@@ -211,17 +224,30 @@ function PolicyDetail({ policies }: { policies: Policy[] }) {
       </thead>
       <tbody>
         {policies.map((p) => (
-          <tr key={p.number} className="border-b border-line last:border-0">
+          <tr key={p.number} className="border-b border-line">
             <td className="num py-2">{p.number}</td>
-            <td className="py-2">{p.product}</td>
+            <td className="py-2">
+              <span className="block">{p.product}</span>
+              <span className="block text-xs text-quiet">{p.kind}</span>
+            </td>
+            <td className="num py-2">{p.buyMonth}</td>
             <td className="py-2">IDR</td>
-            <td className="num py-2">{idr.format(p.nav)}</td>
-            <td className="num py-2 whitespace-nowrap">{rpFull(p.investment)}</td>
-            <td className="num py-2 whitespace-nowrap">{rpFull(p.cashValue)}</td>
-            <td className="num py-2 whitespace-nowrap">{rpFull(p.investment + p.cashValue)}</td>
+            <td className="num py-2">{p.kind === "Unit link" ? unitFmt.format(p.nav) : <NA />}</td>
+            <td className="num py-2">{p.kind === "Unit link" ? rpFull(p.investment) : <NA />}</td>
+            <td className="num py-2">{p.kind === "Tradisional" ? rpFull(p.cashValue) : <NA />}</td>
+            <td className="num py-2 font-semibold">{rpFull(policyValue(p))}</td>
           </tr>
         ))}
       </tbody>
+      <tfoot>
+        <tr className="font-semibold">
+          <td className="py-2">Total</td>
+          <td colSpan={4} />
+          <td className="num py-2">{investment ? rpFull(investment) : <NA />}</td>
+          <td className="num py-2">{cash ? rpFull(cash) : <NA />}</td>
+          <td className="num py-2">{rpFull(investment + cash)}</td>
+        </tr>
+      </tfoot>
     </table>
   )
 }

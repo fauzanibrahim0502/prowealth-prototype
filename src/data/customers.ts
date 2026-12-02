@@ -1,7 +1,9 @@
 import type { Account, Customer, FamilyLink, Product } from "./types"
+import { holdingsOf } from "./funds"
 
 // Synthetic data only. All names and numbers are fictional.
-// Bancassurance and BRIDS - Stock balances were moved out of Deposito, so every PRD family and member total stays the same.
+// Bancassurance and BRIDS - Stock balances were moved out of Deposito, so every PRD family and member total shows the same.
+// src/data/data.test.ts checks every rule these numbers must follow. Run `pnpm test` after any change here.
 
 const M = 1_000_000_000
 const JT = 1_000_000
@@ -11,18 +13,26 @@ let seq = 1000
 const accountNumber = (n: number) => `0234-01-${String(n).padStart(6, "0")}-50-${n % 10}`
 type Row = Partial<Record<Product, number>>
 
+/** The first account opens on the given date. Each next product opens 7 months later, never after 1 Oct 2026. */
+const openedLater = (date: string, months: number) => {
+  const d = new Date(`${date}T00:00:00Z`)
+  d.setUTCMonth(d.getUTCMonth() + months)
+  const iso = d.toISOString().slice(0, 10)
+  return iso < "2026-10-01" ? iso : "2026-10-01"
+}
+
 /** One account per product, amounts in miliar. */
 function accounts(cif: string, row: Row, openDate = "2018-03-12"): Account[] {
   return Object.entries(row)
     .filter(([, v]) => v !== undefined)
-    .map(([product, v]) => {
+    .map(([product, v], i) => {
       seq += 7
       return {
         id: `${cif}-${product}`,
         product: product as Product,
         number: accountNumber(seq),
         balanceIDR: Math.round((v as number) * M),
-        openDate,
+        openDate: openedLater(openDate, i * 7),
       }
     })
 }
@@ -62,7 +72,38 @@ function customer(c: Omit<Customer, "kkQuality" | "status" | "pb" | "branch" | "
     phone: `0812${c.cif.slice(-8)}`,
     address: address(c.kk ?? c.cif),
     ...c,
+    fbiYtd: c.fbiYtd && c.fbiYtd + (seed(c.cif) % 1_000_000),
+    accounts: settle(c.accounts),
   }
+}
+
+const seed = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 23)
+
+/**
+ * Makes balances look like a real statement while every total keeps the value the screen shows:
+ * - a mutual fund row is a round purchase amount, and its balance becomes the market value of the units bought
+ * - Tabungan absorbs the fund gain or loss, plus an uneven tail under Rp500 rb, because real savings balances are
+ *   never round. Giro gives the tail back when there is one. Without a Giro the total moves by less than Rp500 rb,
+ *   which never changes a total as the screen rounds it.
+ * Deposito, bonds, stock lots and policies keep the amounts written in the rows.
+ */
+function settle(accs: Account[]): Account[] {
+  let shift = 0
+  const out = accs.map((a) => {
+    if (!a.product.startsWith("RD ") || a.balanceIDR <= 0 || a.costIDR !== undefined) return a
+    const bought = { ...a, costIDR: a.balanceIDR }
+    const value = holdingsOf(bought).reduce((s, h) => s + h.value, 0)
+    shift += value - a.balanceIDR
+    return { ...bought, balanceIDR: value }
+  })
+  const savings = out.find((a) => a.product === "Tabungan" && a.balanceIDR > 0)
+  const current = out.find((a) => a.product === "Giro" && a.balanceIDR > 0)
+  if (!savings) {
+    if (shift) throw new Error(`${accs[0]?.id}: a mutual fund needs a Tabungan to absorb its gain`)
+    return out
+  }
+  const tail = seed(savings.id) % 500_000
+  return out.map((a) => (a === savings ? { ...a, balanceIDR: a.balanceIDR - shift + tail } : a === current ? { ...a, balanceIDR: a.balanceIDR - tail } : a))
 }
 
 const KK_A = "7371000000000001"
@@ -76,9 +117,9 @@ const familyA: Customer[] = [
     cif: "0012345678", name: "Otiv", gender: "L", segment: "Private", kk: KK_A, birthDate: "1974-04-18", fbiYtd: 48 * JT,
     accountOpenDate: "2009-02-10",
     accounts: accounts("0012345678", {
-      Tabungan: 4.2, Giro: 3.1, Deposito: 17.192228333,
+      Tabungan: 4.20680042, Giro: 3.1, Deposito: 17.0,
       "RD Pasar Uang": 1.5, "RD Pendapatan Tetap": 2.3, "RD Campuran": 1.2, "RD Saham": 1.8,
-      Obligasi: 5.8, "BRIDS - Stock": 0.681605, Bancassurance: 0.626166667,
+      Obligasi: 5.8, "BRIDS - Stock": 0.681605, Bancassurance: 0.81159458,
     }, "2009-02-10"),
   }),
   customer({
@@ -163,8 +204,8 @@ const familyG: Customer[] = [
 
 /* Family B: 9 verified members (10 people, the design maximum), one USD deposito, one stale CPS, one pending link. */
 const usdB: Account = {
-  id: "0045678903-usd", product: "Deposito", number: "0234-01-007781-30-5", balanceIDR: 100_000 * 16_000,
-  currency: { code: "USD", amount: 100_000, rate: 16_000 }, openDate: "2022-02-14",
+  id: "0045678903-usd", product: "Deposito", number: "0234-01-007781-30-5", balanceIDR: 100_000 * 18_000,
+  currency: { code: "USD", amount: 100_000, rate: 18_000 }, openDate: "2022-02-14",
 }
 const familyB: Customer[] = [
   customer({

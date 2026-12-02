@@ -49,8 +49,8 @@ export function profitability(c: Customer, period: Period = "YTD", today = TODAY
   const fbi = Math.round(c.fbiYtd * scale)
   const spread = Math.round((c.accounts.reduce((s, a) => s + a.balanceIDR * (SPREAD[a.product] ?? 0), 0) * months) / 12)
   const revenue = fbi + spread
-  // A customer who no longer banks with BRI gets no services. Uses vary a little per customer, from the CIF.
-  const served = c.status === "Aktif" || c.status === "Dormant"
+  // Only an active customer uses services. Dormant, closed and deceased customers cost nothing. Uses vary a little per customer, from the CIF.
+  const served = c.status === "Aktif"
   const costs = PERKS.flatMap((p) => {
     const base = c.segment === "Non LNP" || !served ? 0 : p.uses[c.segment]
     const uses = Math.round((base && Math.max(1, base + (Number(c.cif.slice(-2)) % 5) - 2)) * scale)
