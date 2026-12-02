@@ -159,7 +159,7 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
           <th className={th}>Lot</th>
           <th className={th}>Avg harga beli</th>
           <th className={th}>Nominal</th>
-          <th className={th}>Harga market</th>
+          <th className={th}>Harga pasar</th>
           <th className={th}>Nilai pasar</th>
           <th className={th}>PNL</th>
         </tr>
