@@ -5,10 +5,10 @@ import { holdingsOf, type Holding } from "@/data/funds"
 import { bondsOf, type BondHolding } from "@/data/bonds"
 import { stocksOf, type StockHolding } from "@/data/stocks"
 import { policiesOf, type Policy } from "@/data/insurance"
-import { cpsSummary, findCustomer, groupOf, isMinor, isStale, PRODUCT_GROUPS, PRODUCTS } from "@/lib/family"
+import { cpsSummary, findCustomer, groupOf, isMinor, isStale, PERIODS, PRODUCT_GROUPS, PRODUCTS, profitability, type Period } from "@/lib/family"
 import { date, maskAccount, maskCif, pct, rp, rpFull } from "@/lib/format"
 import { cn } from "@/lib/cn"
-import { ScrollBox, Chip, InfoTip, Kpis, Money, Peek, SegmentChip, StatusChip } from "./ui"
+import { ScrollBox, Chip, InfoTip, Kpis, Money, Peek, revenueKpi, SegmentChip, StatusChip } from "./ui"
 import { Bar, CATEGORICAL, Donut, Legend, ModeSwitch } from "./charts"
 
 export const productLabel = (p: Product) => p.replace("RD ", "Reksadana ")
@@ -286,6 +286,7 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
 
 export function CpsView({ customer: c, compact }: { customer: Customer; compact?: boolean }) {
   const s = cpsSummary(c)
+  const [period, setPeriod] = useState<Period>("YTD")
   const guardian = c.guardianCif ? findCustomer(c.guardianCif) : undefined
   const usd = c.accounts.find((a) => a.currency)
 
@@ -314,11 +315,13 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
         className="@3xl:grid-cols-4"
         divider="@3xl:border-l @3xl:border-line @3xl:pl-6"
         items={[
-          ["Total dana kelolaan", s.total],
-          ["Dana pihak ketiga", s.dpk],
-          ["Investasi", s.investasi],
-          ["FBI YTD", s.fbiYtd],
-        ].map(([label, v]) => ({ label: label as string, value: rp(v as number), full: rpFull(v as number) }))}
+          ...([
+            ["Total dana kelolaan", s.total],
+            ["Dana pihak ketiga", s.dpk],
+            ["Investasi", s.investasi],
+          ] as const).map(([label, v]) => ({ label, value: rp(v), full: rpFull(v) })),
+          revenueKpi(profitability(c, period), period, setPeriod, PERIODS),
+        ]}
       />
 
       <div className="grid gap-10 @5xl:grid-cols-2">

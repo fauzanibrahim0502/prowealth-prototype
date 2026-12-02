@@ -1,7 +1,8 @@
 import type { ComponentProps, ReactNode } from "react"
-import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
+import { createContext, Fragment, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
 import { Eye, EyeOff, Info, X } from "lucide-react"
 import { cn } from "@/lib/cn"
+import { rp, rpFull } from "@/lib/format"
 import type { CustomerStatus, Segment } from "@/data/types"
 
 const tones = {
@@ -176,21 +177,67 @@ export function Money({ value, full, className }: { value: string; full: string;
   )
 }
 
-/** One row of headline figures, all at the same size. */
+/** One segmented control for every switch: a view mode, a time period. */
+export function Segmented<T extends string>({ value, onChange, options, label, small }: {
+  value: T; onChange: (v: T) => void; options: [T, string][]; label: string; small?: boolean
+}) {
+  return (
+    <div role="group" aria-label={label} className={cn("flex rounded-md bg-sunken", small ? "p-0.5 text-xs" : "p-1 text-sm")}>
+      {options.map(([v, text]) => (
+        <button
+          key={v}
+          aria-pressed={value === v}
+          onClick={() => onChange(v)}
+          className={cn(
+            "rounded-sm font-semibold whitespace-nowrap transition-colors duration-150",
+            small ? "px-2 py-0.5" : "px-3 py-1",
+            value === v ? "bg-card text-text shadow-card" : "text-quiet hover:text-text",
+          )}
+        >
+          {text}
+        </button>
+      ))}
+    </div>
+  )
+}
+/** The parts of one figure, then its total under a hairline. */
+export function Breakdown({ parts, total }: { parts: [string, number][]; total: number }) {
+  const line = (label: string, v: number) => (
+    <div className="flex justify-between gap-4">
+      <span>{label}</span>
+      <span className="num whitespace-nowrap">{rpFull(v)}</span>
+    </div>
+  )
+  return (
+    <div className="flex flex-col gap-1">
+      {parts.map(([label, v]) => <Fragment key={label}>{line(label, v)}</Fragment>)}
+      <div className="mt-2 border-t border-line pt-2 font-semibold">{line("Total", total)}</div>
+    </div>
+  )
+}
+
+
+/** One row of headline figures, all at the same size. A figure with `detail` opens its breakdown when clicked. */
 /**
  * KPI row   Type: reflow
  * | narrow | 2 columns, no dividers                      |
  * | wide   | one row, hairline dividers ("divider" class) |
  * The caller passes the grid columns and the divider class for the same breakpoint.
  */
-export function Kpis({ items, className, divider }: { items: { label: string; value: string; full: string }[]; className?: string; divider?: string }) {
+export function Kpis({ items, className, divider }: {
+  items: { label: ReactNode; value: string; full: string; detail?: { title: string; body: ReactNode } }[]; className?: string; divider?: string
+}) {
   return (
     <dl className={cn("grid grid-cols-2 gap-x-4 gap-y-5 sm:gap-x-8", className)}>
       {items.map((k, i) => (
-        <div key={k.label} className={cn("flex min-w-0 flex-col", i > 0 && divider)}>
+        <div key={i} className={cn("flex min-w-0 flex-col", i > 0 && divider)}>
           <dt className="flex-1 text-sm text-quiet">{k.label}</dt>
           <dd className="mt-1 text-2xl font-semibold tracking-tight">
-            <Money value={k.value} full={k.full} />
+            {k.detail ? (
+              <DetailPopover title={k.detail.title} label={`Rincian ${k.detail.title}, ${k.full}`} value={k.value}>{k.detail.body}</DetailPopover>
+            ) : (
+              <Money value={k.value} full={k.full} />
+            )}
           </dd>
         </div>
       ))}
@@ -348,4 +395,25 @@ export function DetailPopover({ label, title, value, children }: { label: string
       </Floating>
     </>
   )
+}
+
+/** The Revenue headline figure: an MTD/YTD switch beside the label, and the FBI + liability spread breakdown on click. */
+export function revenueKpi<P extends string>(
+  p: { fbi: number; spread: number; revenue: number },
+  period: P,
+  setPeriod: (p: P) => void,
+  periods: readonly P[],
+  label = "Revenue",
+) {
+  return {
+    label: (
+      <span className="flex flex-wrap items-center gap-2">
+        {label}
+        <Segmented small value={period} onChange={setPeriod} options={periods.map((x) => [x, x])} label={`Periode ${label}`} />
+      </span>
+    ),
+    value: rp(p.revenue),
+    full: rpFull(p.revenue),
+    detail: { title: `${label} ${period}`, body: <Breakdown parts={[["FBI", p.fbi], ["Liability spread", p.spread]]} total={p.revenue} /> },
+  }
 }

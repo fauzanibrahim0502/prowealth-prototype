@@ -2,7 +2,7 @@ import { useState, type ReactNode } from "react"
 import { ChevronDown } from "lucide-react"
 import { pct, rp, rpFull } from "@/lib/format"
 import { cn } from "@/lib/cn"
-import { Money } from "./ui"
+import { Money, Segmented } from "./ui"
 
 // Categorical slots in fixed order, darkened to sit with the UI tones (BRI blue L 0.52, navy L 0.33).
 // Validated with the dataviz palette checker: adjacent CVD ΔE 9.8, normal-vision ΔE 19.3, all 8 at 3:1 or more
@@ -27,29 +27,6 @@ export function Bar({ share }: { share: number }) {
     <span className="block h-2 w-full rounded-full bg-sunken" aria-hidden>
       <span className="block h-2 rounded-full bg-navy" style={{ width: `${Math.max(share * 100, share > 0 ? 1 : 0)}%` }} />
     </span>
-  )
-}
-
-/** One segmented control for every switch: a view mode, a time period. */
-export function Segmented<T extends string>({ value, onChange, options, label }: {
-  value: T; onChange: (v: T) => void; options: [T, string][]; label: string
-}) {
-  return (
-    <div role="group" aria-label={label} className="flex rounded-md bg-sunken p-1 text-sm">
-      {options.map(([v, text]) => (
-        <button
-          key={v}
-          aria-pressed={value === v}
-          onClick={() => onChange(v)}
-          className={cn(
-            "rounded-sm px-3 py-1 font-semibold whitespace-nowrap transition-colors duration-150",
-            value === v ? "bg-card text-text shadow-card" : "text-quiet hover:text-text",
-          )}
-        >
-          {text}
-        </button>
-      ))}
-    </div>
   )
 }
 

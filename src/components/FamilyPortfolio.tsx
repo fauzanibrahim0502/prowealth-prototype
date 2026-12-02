@@ -1,10 +1,11 @@
+import { useState } from "react"
 import type { Family } from "@/lib/family"
-import { byProduct, groupOf, INVESTMENT_PRODUCTS, offers, PRODUCT_GROUPS, PRODUCTS, type ProductGroup } from "@/lib/family"
+import { byProduct, groupOf, INVESTMENT_PRODUCTS, offers, PERIODS, PRODUCT_GROUPS, PRODUCTS, profitability, type Period, type ProductGroup } from "@/lib/family"
 import { pct, rp, rpFull, shortName } from "@/lib/format"
 import { productLabel } from "./CpsView"
 import { ShareChart } from "./charts"
 import { PrintMenu } from "./PrintReport"
-import { ScrollBox, Chip, InfoTip, Kpis, Money, statusLabel } from "./ui"
+import { ScrollBox, Chip, InfoTip, Kpis, Money, revenueKpi, statusLabel } from "./ui"
 
 const groupTotals = (p: ReturnType<typeof byProduct>) => {
   const out = Object.fromEntries(PRODUCT_GROUPS.map((g) => [g, 0])) as Record<ProductGroup, number>
@@ -14,6 +15,9 @@ const groupTotals = (p: ReturnType<typeof byProduct>) => {
 
 export function FamilyPortfolio({ family: f }: { family: Family }) {
   const n = f.members.length
+  const [period, setPeriod] = useState<Period>("YTD")
+  // The family revenue adds up the members, the same way as the total row of the member table.
+  const familyRevenue = f.members.map((m) => profitability(m.customer, period)).reduce((s, p) => ({ fbi: s.fbi + p.fbi, spread: s.spread + p.spread, revenue: s.revenue + p.revenue }), { fbi: 0, spread: 0, revenue: 0 })
   const fam = groupTotals(f.products)
   const perMember = f.members.map((m) => groupTotals(byProduct(m.customer.accounts)))
   // Matrix rows add up the members as they are. The joint account is taken off once, on its own line.
@@ -31,7 +35,7 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
             { label: "Jumlah anggota", value: `${n} orang`, full: `${n - 1} anggota dan UBO` },
             { label: "Rata-rata per anggota", value: rp(f.total / n), full: rpFull(Math.round(f.total / n)) },
             { label: "Kontribusi UBO", value: pct(f.members[0].total / f.sumOfMemberTotals), full: `${rpFull(f.members[0].total)} dari ${rpFull(f.sumOfMemberTotals)} sebelum pengurangan rekening gabungan` },
-            { label: "FBI YTD keluarga", value: rp(f.fbiYtd), full: rpFull(f.fbiYtd) },
+            revenueKpi(familyRevenue, period, setPeriod, PERIODS, "Revenue keluarga"),
           ]}
         />
         <PrintMenu family={f} />

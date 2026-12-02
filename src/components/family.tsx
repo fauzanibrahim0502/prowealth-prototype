@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import type { Family, Member } from "@/lib/family"
 import type { Relation } from "@/data/types"
@@ -9,8 +9,7 @@ import { maskCif, pct, rp, rpFull } from "@/lib/format"
 const signed = (v: number, fmt = rp) => (v < 0 ? `−${fmt(-v)}` : fmt(v))
 import { cn } from "@/lib/cn"
 import { CpsView } from "./CpsView"
-import { Segmented } from "./charts"
-import { ScrollBox, Button, Chip, DetailPopover, InfoTip, Money, Peek, SegmentChip, StatusChip, useToast } from "./ui"
+import { Breakdown, ScrollBox, Segmented, Button, Chip, DetailPopover, InfoTip, Money, Peek, SegmentChip, StatusChip, useToast } from "./ui"
 
 export const relationLabel = (m: Member) => m.label
 
@@ -164,22 +163,6 @@ export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; h
           ))}
         </ul>
       </div>
-    </div>
-  )
-}
-
-/** The parts of one figure, then its total under a hairline. */
-function Breakdown({ parts, total }: { parts: [string, number][]; total: number }) {
-  const line = (label: string, v: number) => (
-    <div className="flex justify-between gap-4">
-      <span>{label}</span>
-      <span className="num whitespace-nowrap">{rpFull(v)}</span>
-    </div>
-  )
-  return (
-    <div className="flex flex-col gap-1">
-      {parts.map(([label, v]) => <Fragment key={label}>{line(label, v)}</Fragment>)}
-      <div className="mt-2 border-t border-line pt-2 font-semibold">{line("Total", total)}</div>
     </div>
   )
 }
