@@ -1,10 +1,10 @@
-import { useState, type KeyboardEvent, type ReactNode } from "react"
+import { Fragment, useState, type KeyboardEvent, type ReactNode } from "react"
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router"
 import { ArrowLeft, Check, Info } from "lucide-react"
 import { buildFamily, findCustomer, isStale, lookup, LOOKUP_MESSAGES, type Family } from "@/lib/family"
 import { currentData, isSimulated, setSimulated } from "@/lib/data"
 import type { Consent } from "@/data/types"
-import { date, maskCif, maskKK } from "@/lib/format"
+import { date, maskCif, maskKK, maskPhone, phone } from "@/lib/format"
 import { cn } from "@/lib/cn"
 import { Page } from "@/components/AppShell"
 import { CpsView } from "@/components/CpsView"
@@ -81,12 +81,23 @@ function Identity({ f }: { f: Family }) {
           {f.state === "ok" && <Chip tone="ok"><Check className="size-3" aria-hidden /> Terverifikasi</Chip>}
           {isStale(a) && <Chip tone="warn">Data belum diperbarui</Chip>}
         </div>
-        <p className="flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-quiet">
-          <span>CIF <Peek masked={maskCif(a.cif)} full={a.cif} label="CIF" /></span>
-          <span>KK <Peek masked={maskKK(f.kk)} full={f.kk} label="Nomor KK" /></span>
-          <span>PB {a.pb}</span>
-          <span>{a.branch}</span>
-        </p>
+        <dl className="mt-1 grid grid-cols-[6.5rem_1fr] items-baseline gap-x-4 gap-y-1.5 text-sm">
+          {([
+            ["CIF", <Peek masked={maskCif(a.cif)} full={a.cif} label="CIF" />],
+            ["NIK", <Peek masked={maskKK(a.nik)} full={a.nik} label="NIK" />],
+            ["No. KK", <Peek masked={maskKK(f.kk)} full={f.kk} label="Nomor KK" />],
+            ["No. telepon", <Peek masked={maskPhone(a.phone)} full={phone(a.phone)} label="Nomor telepon" />],
+            ["Alamat KTP", a.address],
+            ["PB", a.pb],
+            ["Cabang", a.branch],
+          ] as [string, ReactNode][])
+          .map(([k, v]) => (
+            <Fragment key={k}>
+              <dt className="text-quiet">{k}</dt>
+              <dd className="min-w-0 max-w-md text-text">{v}</dd>
+            </Fragment>
+          ))}
+        </dl>
       </div>
       <div className="flex flex-col gap-1 text-sm text-quiet md:text-right">
         <span>Data CPS per <span className="font-semibold text-text">{date(a.cpsAsOf)}</span></span>

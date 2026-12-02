@@ -31,7 +31,26 @@ const PB = "Fauzan Ibrahim"
 const BR = "SLP Makassar"
 const AS_OF = "2026-11-29"
 
-function customer(c: Omit<Customer, "kkQuality" | "status" | "pb" | "branch" | "cpsAsOf" | "accountOpenDate"> & Partial<Customer>): Customer {
+/** Fictional KTP addresses in Makassar. One household per KK, so every member of a KK shares one address. */
+const STREETS = [
+  "Jl. Boulevard No. 18, Kel. Masale, Kec. Panakkukang",
+  "Jl. Hertasning Raya No. 42, Kel. Tidung, Kec. Rappocini",
+  "Jl. Sultan Alauddin No. 7, Kel. Mangasa, Kec. Tamalate",
+  "Jl. Andi Pettarani No. 115, Kel. Banta-Bantaeng, Kec. Rappocini",
+  "Jl. Somba Opu No. 23, Kel. Losari, Kec. Ujung Pandang",
+  "Jl. Pengayoman No. 9, Kel. Pandang, Kec. Panakkukang",
+  "Jl. Toddopuli Raya No. 61, Kel. Borong, Kec. Manggala",
+]
+const address = (key: string) => `${STREETS[Number(key.slice(-2)) % STREETS.length]}, Kota Makassar, Sulawesi Selatan`
+
+/** NIK layout: 6-digit region, birth date as DDMMYY (day plus 40 for women), 4-digit serial. */
+function nik(c: { cif: string; kk: string | null; birthDate: string; gender?: "L" | "P" }) {
+  const [y, m, d] = c.birthDate.split("-")
+  const day = String(Number(d) + (c.gender === "P" ? 40 : 0)).padStart(2, "0")
+  return `737104${day}${m}${y.slice(2)}${c.cif.slice(-4)}`
+}
+
+function customer(c: Omit<Customer, "kkQuality" | "status" | "pb" | "branch" | "cpsAsOf" | "accountOpenDate" | "nik" | "phone" | "address"> & Partial<Customer>): Customer {
   return {
     kkQuality: "OK",
     status: "Aktif",
@@ -39,6 +58,9 @@ function customer(c: Omit<Customer, "kkQuality" | "status" | "pb" | "branch" | "
     branch: BR,
     cpsAsOf: AS_OF,
     accountOpenDate: "2015-06-01",
+    nik: nik(c),
+    phone: `0812${c.cif.slice(-8)}`,
+    address: address(c.kk ?? c.cif),
     ...c,
   }
 }

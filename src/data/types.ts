@@ -36,6 +36,10 @@ export interface Customer {
   status: CustomerStatus
   gender?: "L" | "P"
   birthDate: string
+  /** KTP data, fictional. */
+  nik: string
+  phone: string
+  address: string
   guardianCif?: string
   pb: string
   branch: string
