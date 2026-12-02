@@ -4,7 +4,7 @@ import { bondsOf } from "@/data/bonds"
 import { stocksOf } from "@/data/stocks"
 import { policiesOf } from "@/data/insurance"
 import { customers, familyLinks } from "@/data/customers"
-import { buildFamily, findCustomer, isMinor, isStale, lookup, offers, PRODUCTS, simulateRefresh } from "./family"
+import { buildFamily, findCustomer, isMinor, isStale, lookup, offers, PRODUCTS, profitability, simulateRefresh } from "./family"
 
 const M = 1e9
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
@@ -152,5 +152,20 @@ describe("specific relation labels", () => {
       "Lies Halim": "Ibu", "Hartono Halim": "Adik", "Rudy Halim": "Kakak", "Nadia Putri": "Menantu",
     })
     expect(buildFamily("0034567801").members.find((m) => m.customer.name === "Pak Salim")?.label).toBe("Ayah")
+  })
+})
+
+describe("customer profitability", () => {
+  it("revenue = FBI + spread, CPA = revenue − cost, CIR = (revenue − CPA) / revenue", () => {
+    for (const c of customers) {
+      const p = profitability(c)
+      expect(p.revenue).toBe(p.fbi + p.spread)
+      expect(p.cpa).toBe(p.revenue - p.cost)
+      if (p.revenue) expect(p.cir).toBeCloseTo(p.cost / p.revenue, 10)
+    }
+  })
+  it("gives no services to Non LNP or closed customers", () => {
+    expect(profitability(findCustomer("0012345680")!).cost).toBe(0)
+    expect(customers.filter((c) => c.status === "Meninggal" || c.status === "Rekening ditutup").every((c) => profitability(c).cost === 0)).toBe(true)
   })
 })

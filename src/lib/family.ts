@@ -23,6 +23,36 @@ export const cpsSummary = (c: Customer) => {
   return { products: p, total: totalOf(c), dpk, investasi: totalOf(c) - dpk, fbiYtd: c.fbiYtd }
 }
 
+// Illustrative yearly liability spread per funding product: the margin BRI earns on the customer's funds.
+const SPREAD: Partial<Record<Product, number>> = { Tabungan: 0.02, Giro: 0.025, Deposito: 0.006 }
+// Illustrative unit costs of the services BRI gives to a priority customer.
+const PERKS = [
+  { item: "Golden Bird", unit: 450_000, uses: { Private: 12, Prioritas: 4 } },
+  { item: "Airport lounge", unit: 350_000, uses: { Private: 18, Prioritas: 6 } },
+  { item: "Hadiah dan event nasabah", unit: 2_500_000, uses: { Private: 6, Prioritas: 1 } },
+] as const
+
+/**
+ * Customer profitability, year to date.
+ * Revenue = fee based income + liability spread. Cost = services BRI gives the customer.
+ * CPA (customer profitability analysis) = revenue − cost. CIR = (revenue − CPA) / revenue, which is cost / revenue.
+ */
+export function profitability(c: Customer, today = TODAY) {
+  const ytd = (new Date(today).getMonth() + 1) / 12
+  const spread = Math.round(c.accounts.reduce((s, a) => s + a.balanceIDR * (SPREAD[a.product] ?? 0), 0) * ytd)
+  const revenue = c.fbiYtd + spread
+  // A customer who no longer banks with BRI gets no services. Uses vary a little per customer, from the CIF.
+  const served = c.status === "Aktif" || c.status === "Dormant"
+  const costs = PERKS.flatMap((p) => {
+    const base = c.segment === "Non LNP" || !served ? 0 : p.uses[c.segment]
+    const uses = base && Math.max(1, base + (Number(c.cif.slice(-2)) % 5) - 2)
+    return uses ? [{ item: p.item, uses, amount: uses * p.unit }] : []
+  })
+  const cost = costs.reduce((s, x) => s + x.amount, 0)
+  const cpa = revenue - cost
+  return { fbi: c.fbiYtd, spread, revenue, costs, cost, cpa, cir: revenue ? (revenue - cpa) / revenue : null }
+}
+
 export function isMinor(c: Customer, today = TODAY) {
   const b = new Date(c.birthDate)
   const t = new Date(today)

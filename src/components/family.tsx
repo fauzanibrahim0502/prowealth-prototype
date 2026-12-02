@@ -2,8 +2,11 @@ import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import type { Family, Member } from "@/lib/family"
 import type { Relation } from "@/data/types"
-import { findCustomer, isMinor, isStale } from "@/lib/family"
-import { maskCif, rp, rpFull } from "@/lib/format"
+import { findCustomer, isMinor, isStale, profitability } from "@/lib/family"
+import { maskCif, pct, rp, rpFull } from "@/lib/format"
+
+/** A negative amount gets a real minus sign in front of "Rp". */
+const signed = (v: number, fmt = rp) => (v < 0 ? `−${fmt(-v)}` : fmt(v))
 import { cn } from "@/lib/cn"
 import { CpsView } from "./CpsView"
 import { ScrollBox, Button, Chip, InfoTip, Money, Peek, SegmentChip, StatusChip, useToast } from "./ui"
@@ -177,7 +180,19 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
           <th className="py-2 font-normal">Status</th>
           <th className="hidden py-2 font-normal 2xl:table-cell">PB/RM anggota</th>
           <th className="py-2 text-right font-normal">Total dana</th>
-          <th className="py-2 text-right font-normal">FBI YTD</th>
+          <th className="py-2 text-right font-normal">
+            <span className="inline-flex items-center gap-1">
+              Revenue YTD
+              <InfoTip label="Revenue, cost, CPA, dan CIR">
+                <p>Revenue YTD adalah fee based income (FBI) YTD ditambah liability spread YTD. Cost adalah biaya layanan yang BRI berikan kepada nasabah, misalnya Golden Bird dan airport lounge.</p>
+                <p>CPA (customer profitability analysis) adalah revenue dikurangi cost. CIR (cost to income ratio) adalah (revenue − CPA) / revenue.</p>
+                <p>Liability spread dan cost merupakan angka ilustratif.</p>
+              </InfoTip>
+            </span>
+          </th>
+          <th className="py-2 text-right font-normal">Cost</th>
+          <th className="py-2 text-right font-normal">CPA</th>
+          <th className="py-2 text-right font-normal">CIR</th>
           <th className="py-2">
             <span className="sr-only">Aksi</span>
           </th>
@@ -186,6 +201,7 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
       <tbody>
         {f.members.map((m, i) => {
           const c = m.customer
+          const p = profitability(c)
           return (
             <tr key={c.cif} data-highlight={highlight === c.cif || undefined} className={cn("border-b border-line last:border-0", highlight === c.cif && "bg-accent-soft")}>
               <td className="py-3">
@@ -203,7 +219,14 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
               <td className="py-3"><StatusChip status={c.status} /></td>
               <td className="hidden py-3 text-quiet 2xl:table-cell">{c.pb}</td>
               <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={rp(m.total)} full={rpFull(m.total)} /></td>
-              <td className="py-3 text-right whitespace-nowrap"><Money value={rp(c.fbiYtd)} full={rpFull(c.fbiYtd)} /></td>
+              <td className="py-3 text-right whitespace-nowrap">
+                <Money value={rp(p.revenue)} full={`FBI ${rpFull(p.fbi)} + liability spread ${rpFull(p.spread)}`} />
+              </td>
+              <td className="py-3 text-right whitespace-nowrap">
+                {p.cost ? <Money value={rp(p.cost)} full={p.costs.map((x) => `${x.item} ${x.uses}× ${rpFull(x.amount)}`).join(", ")} /> : <span className="text-quiet">–</span>}
+              </td>
+              <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={signed(p.cpa)} full={signed(p.cpa, rpFull)} /></td>
+              <td className="num py-3 text-right">{p.cir === null ? <span className="text-quiet">–</span> : pct(p.cir)}</td>
               <td className="py-3 text-right">
                 <Button variant="ghost" size="sm" className="whitespace-nowrap" onClick={() => onOpen(i)}>
                   Lihat CPS
