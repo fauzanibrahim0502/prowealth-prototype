@@ -14,44 +14,96 @@ export const productLabel = (p: Product) => p.replace("RD ", "Reksadana ")
 const unitFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const couponFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-/** One row of the composition tree. A node with children folds open, a leaf may carry a detail line. */
-type Node = { key: string; label: ReactNode; v: number; sub?: ReactNode; children?: Node[] }
+/** Fixed proportional columns, so detail tables keep even gaps whatever the content. */
+const Cols = ({ widths }: { widths: number[] }) => (
+  <colgroup>
+    {widths.map((w, i) => <col key={i} style={{ width: `${w}%` }} />)}
+  </colgroup>
+)
 
-const fundNode = (h: Holding): Node => ({
-  key: h.fund.name,
-  label: h.fund.name,
-  v: h.value,
-  sub: `${h.fund.manager} · ${unitFmt.format(h.units)} unit · NAB ${unitFmt.format(h.fund.nav)} · imbal hasil 1 th ${pct(h.fund.return1y)}`,
-})
+const detailHead = "border-b border-line text-left text-quiet"
 
-const bondNode = (b: BondHolding): Node => ({
-  key: b.bond.series,
-  label: (
-    <span className="inline-flex flex-wrap items-center gap-2">
-      {b.bond.series}
-      <Chip tone={b.bond.tradable ? "blue" : "slate"}>{b.bond.tradable ? "Tradeable" : "Non-tradeable"}</Chip>
-    </span>
-  ),
-  v: b.nominal,
-  sub: `Kupon ${couponFmt.format(b.bond.coupon * 100)}% · jatuh tempo ${b.bond.maturity}`,
-})
+/** Fund-level holdings behind one reksadana type. Names and managers are real, figures are illustrative. */
+function FundDetail({ holdings }: { holdings: Holding[] }) {
+  return (
+    <table className="w-full min-w-lg table-fixed text-sm">
+      <Cols widths={[40, 17, 13, 14, 16]} />
+      <thead>
+        <tr className={detailHead}>
+          <th className="py-2 font-normal">Reksa dana</th>
+          <th className="py-2 text-right font-normal">Unit</th>
+          <th className="py-2 text-right font-normal">NAB/unit</th>
+          <th className="py-2 text-right font-normal">Nilai</th>
+          <th className="py-2 text-right font-normal whitespace-nowrap">Imbal hasil 1 th</th>
+        </tr>
+      </thead>
+      <tbody>
+        {holdings.map((h) => (
+          <tr key={h.fund.name} className="border-b border-line last:border-0">
+            <td className="py-2">
+              <span className="block">{h.fund.name}</span>
+              <span className="block text-xs text-quiet">{h.fund.manager}</span>
+            </td>
+            <td className="num py-2 text-right">{unitFmt.format(h.units)}</td>
+            <td className="num py-2 text-right">{unitFmt.format(h.fund.nav)}</td>
+            <td className="py-2 text-right whitespace-nowrap"><Money value={rp(h.value)} full={rpFull(h.value)} /></td>
+            <td className="num py-2 text-right text-ok">{pct(h.fund.return1y)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** Bond series behind the Obligasi row. Series and coupons are real 2026 SBN ritel, holdings are illustrative. */
+function BondDetail({ bonds }: { bonds: BondHolding[] }) {
+  return (
+    <table className="w-full min-w-lg table-fixed text-sm">
+      <Cols widths={[46, 16, 18, 20]} />
+      <thead>
+        <tr className={detailHead}>
+          <th className="py-2 font-normal">Seri</th>
+          <th className="py-2 text-right font-normal">Kupon</th>
+          <th className="py-2 text-right font-normal whitespace-nowrap">Jatuh tempo</th>
+          <th className="py-2 text-right font-normal">Nominal</th>
+        </tr>
+      </thead>
+      <tbody>
+        {bonds.map((b) => (
+          <tr key={b.bond.series} className="border-b border-line last:border-0">
+            <td className="py-2">
+              <span className="flex flex-wrap items-center gap-2">
+                {b.bond.series}
+                <Chip tone={b.bond.tradable ? "blue" : "slate"}>{b.bond.tradable ? "Tradeable" : "Non-tradeable"}</Chip>
+              </span>
+            </td>
+            <td className="num py-2 text-right">{couponFmt.format(b.bond.coupon * 100)}%</td>
+            <td className="num py-2 text-right whitespace-nowrap">{b.bond.maturity}</td>
+            <td className="py-2 text-right whitespace-nowrap"><Money value={rp(b.nominal)} full={rpFull(b.nominal)} /></td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** One row of the composition tree. A row folds open to child rows, or to a detail table with its own columns. */
+type Node = { key: string; label: ReactNode; v: number; children?: Node[]; detail?: ReactNode }
 
 /** Tabungan, Giro, Deposito, then Reksadana (its four types, then the funds), then Obligasi (its series). */
 function tree(products: Record<Product, number>, accounts: Account[]): Node[] {
   const of = (p: Product) => accounts.filter((a) => a.product === p)
-  const funds = PRODUCTS.filter((p) => p.startsWith("RD ") && products[p] > 0).map((p) => ({
-    key: p,
-    label: p.replace("RD ", ""),
-    v: products[p],
-    children: of(p).flatMap(holdingsOf).map(fundNode),
-  }))
+  const funds = PRODUCTS.filter((p) => p.startsWith("RD ") && products[p] > 0).map((p) => {
+    const holdings = of(p).flatMap(holdingsOf)
+    return { key: p, label: p.replace("RD ", ""), v: products[p], detail: holdings.length ? <FundDetail holdings={holdings} /> : undefined }
+  })
   const nodes: Node[] = []
   for (const p of PRODUCTS) {
     // The four reksadana types sit together in PRODUCTS, so the group takes the place of the first one.
     if (p === "RD Pasar Uang" && funds.length) nodes.push({ key: "Reksadana", label: "Reksadana", v: funds.reduce((s, n) => s + n.v, 0), children: funds })
     if (p.startsWith("RD ") || !(products[p] > 0)) continue
     const bonds = of(p).flatMap(bondsOf)
-    nodes.push({ key: p, label: productLabel(p), v: products[p], children: bonds.length ? bonds.map(bondNode) : undefined })
+    nodes.push({ key: p, label: productLabel(p), v: products[p], detail: bonds.length ? <BondDetail bonds={bonds} /> : undefined })
   }
   return nodes
 }
@@ -65,16 +117,21 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
   // One fixed color per product, so a product keeps its color for every customer.
   const slices = rows.map(({ p, v }) => ({ key: p, label: productLabel(p), v, color: CATEGORICAL[PRODUCTS.indexOf(p)] }))
 
-  // Behaviour: a row with children toggles open with a click or Enter/Space on its button. Each level indents 24px,
-  // the chevron width plus its gap, so a child label starts under its parent label (16px below 28rem). Below 24rem the share moves under the balance.
+  // Behaviour: a row that folds toggles with a click or Enter/Space on its button. Each level indents 24px (16px below 28rem),
+  // the chevron width plus its gap, so a child label starts under its parent label. A detail table starts under the label
+  // of its row and takes its width from the container (cqw), so a wide detail scrolls on its own and never stretches this
+  // table. Below 24rem the share moves under the balance.
   const render = (n: Node, level: number): ReactNode => {
     const isOpen = open.has(n.key)
+    const folds = !!(n.children || n.detail)
+    const indent = "pl-[calc(var(--level)*1rem)] @md:pl-[calc(var(--level)*1.5rem)]"
+    const lvl = { "--level": level } as CSSProperties
     return (
       <Fragment key={n.key}>
-        <tr className={cn("border-b border-line", n.children && "hover-dim cursor-pointer")} onClick={n.children && (() => toggle(n.key))}>
+        <tr className={cn(!(isOpen && n.detail) && "border-b border-line", folds && "hover-dim cursor-pointer")} onClick={folds ? () => toggle(n.key) : undefined}>
           <td className="py-3">
-            <div className="flex items-start gap-2 pl-[calc(var(--level)*1rem)] @md:pl-[calc(var(--level)*1.5rem)]" style={{ "--level": level } as CSSProperties}>
-              {n.children ? (
+            <div className={cn("flex items-start gap-2", indent)} style={lvl}>
+              {folds ? (
                 <button
                   aria-expanded={isOpen}
                   onClick={(e) => { e.stopPropagation(); toggle(n.key) }}
@@ -86,10 +143,7 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
               ) : (
                 <>
                   <span className="w-4 shrink-0" />
-                  <span className="min-w-0">
-                    <span className="block">{n.label}</span>
-                    {n.sub && <span className="num mt-0.5 block text-xs text-quiet">{n.sub}</span>}
-                  </span>
+                  {n.label}
                 </>
               )}
             </div>
@@ -102,6 +156,15 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
           <td className="hidden py-3 @md:table-cell"><Bar share={n.v / total} /></td>
         </tr>
         {isOpen && n.children?.map((c) => render(c, level + 1))}
+        {isOpen && n.detail && (
+          <tr className="border-b border-line">
+            <td colSpan={4} className="pb-3">
+              <div className="ml-[calc(var(--level)*1rem+1.5rem)] w-[calc(100cqw-var(--level)*1rem-1.5rem)] @md:ml-[calc(var(--level)*1.5rem+1.5rem)] @md:w-[calc(100cqw-var(--level)*1.5rem-1.5rem)]" style={lvl}>
+                <ScrollBox label={`Rincian ${typeof n.label === "string" ? n.label : ""}`}>{n.detail}</ScrollBox>
+              </div>
+            </td>
+          </tr>
+        )}
       </Fragment>
     )
   }
