@@ -104,7 +104,7 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
           <th className={th}>Bulan beli</th>
           <th className={th}>Harga beli</th>
           <th className={th}>Face value</th>
-          <th className={th}>Nominal dibayar</th>
+          <th className={th}>Nominal</th>
           <th className={th}>YTM beli</th>
           <th className={th}>Harga pasar</th>
           <th className={th}>Market value</th>
