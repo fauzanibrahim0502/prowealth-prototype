@@ -198,30 +198,10 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
           <th className="py-2 font-normal">Status</th>
           <th className="hidden py-2 font-normal 2xl:table-cell">PB/RM anggota</th>
           <th className="py-2 text-right font-normal">Total dana</th>
-          <th className="py-2 text-right font-normal">
-            <span className="inline-flex items-center gap-1">
-              Revenue YTD
-              <InfoTip label="Revenue, cost, CPA, dan CIR">
-                <ul className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1">
-                  {[
-                    ["Revenue", "FBI + liability spread"],
-                    ["Cost", "Golden Bird, lounge, event"],
-                    ["CPA", "revenue − cost"],
-                    ["CIR", "(revenue − CPA) / revenue"],
-                  ].map(([k, v]) => (
-                    <li key={k} className="contents">
-                      <span>{k}:</span>
-                      <span>{v}</span>
-                    </li>
-                  ))}
-                </ul>
-                <p className="opacity-70">Angka ilustratif.</p>
-              </InfoTip>
-            </span>
-          </th>
-          <th className="py-2 text-right font-normal">Cost</th>
-          <th className="py-2 text-right font-normal">CPA</th>
-          <th className="py-2 text-right font-normal">CIR</th>
+          <th className="py-2 text-right font-normal">Revenue YTD</th>
+          <th className="py-2 text-right font-normal">Cost YTD</th>
+          <th className="py-2 text-right font-normal">CPA YTD</th>
+          <th className="py-2 text-right font-normal">CIR YTD</th>
           <th className="py-2">
             <span className="sr-only">Aksi</span>
           </th>
