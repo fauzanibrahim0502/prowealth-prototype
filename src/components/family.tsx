@@ -257,7 +257,7 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
                     <Breakdown parts={p.costs.map((x) => [`${x.item} (${x.uses}×)`, x.amount])} total={p.cost} />
                   </DetailPopover>
                 ) : (
-                  <span className="text-quiet">–</span>
+                  <span className="num">Rp0</span>
                 )}
               </td>
               <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={signed(p.cpa)} full={signed(p.cpa, rpFull)} /></td>
