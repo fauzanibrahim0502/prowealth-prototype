@@ -14,6 +14,8 @@ export type Product =
   | "RD Campuran"
   | "RD Saham"
   | "Obligasi"
+  | "BRIDS - Stock"
+  | "Bancassurance"
 
 export interface Account {
   /** Shared by every owner of a joint account, so the family total counts it once. */

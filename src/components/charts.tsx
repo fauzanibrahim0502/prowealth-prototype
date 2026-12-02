@@ -163,7 +163,7 @@ export function ShareChart({ title, rows, total }: { title: ReactNode; rows: { k
                 <td className="py-3">{r.label}</td>
                 <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={rp(r.v)} full={rpFull(r.v)} /></td>
                 <td className="num w-16 py-3 text-right text-quiet">{pct(total ? r.v / total : 0)}</td>
-                <td className="w-2/5 py-3"><Bar share={total ? r.v / total : 0} /></td>
+                <td className="hidden w-2/5 py-3 @xs:table-cell"><Bar share={total ? r.v / total : 0} /></td>
               </tr>
             ))}
           </tbody>

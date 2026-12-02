@@ -6,8 +6,8 @@ import type { Customer, Product } from "@/data/types"
 import type { Family } from "@/lib/family"
 import { byProduct, PRODUCTS } from "@/lib/family"
 import { date, pct, rp, rpFull } from "@/lib/format"
-import { CATEGORICAL, Donut, type Slice } from "./charts"
-import { productLabel } from "./CpsView"
+import { Donut, type Slice } from "./charts"
+import { groupSlices } from "./CpsView"
 import { Button } from "./ui"
 
 type Report = { title: string; name: string; subtitle: string; asOf: string; products: Record<Product, number>; total: number }
@@ -37,9 +37,7 @@ function memberReport(c: Customer): Report {
 
 /** One A4 page for the client: total funds and the product composition as a pie with values. */
 function Sheet({ r }: { r: Report }) {
-  const slices: Slice[] = PRODUCTS.filter((p) => r.products[p] > 0).map((p) => ({
-    key: p, label: productLabel(p), v: r.products[p], color: CATEGORICAL[PRODUCTS.indexOf(p)],
-  }))
+  const slices: Slice[] = groupSlices(r.products)
   return (
     <div className="print-report flex-col gap-10 text-text">
       <header className="flex items-start justify-between border-b border-line pb-6">

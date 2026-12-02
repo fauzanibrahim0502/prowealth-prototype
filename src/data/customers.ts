@@ -1,7 +1,7 @@
 import type { Account, Customer, FamilyLink, Product } from "./types"
 
 // Synthetic data only. All names and numbers are fictional.
-// Bancassurance from the PRD tables is folded into Obligasi, so every PRD total stays the same.
+// Bancassurance and BRIDS - Stock balances were moved out of Deposito, so every PRD family and member total stays the same.
 
 const M = 1_000_000_000
 const JT = 1_000_000
@@ -76,15 +76,15 @@ const familyA: Customer[] = [
     cif: "0012345678", name: "Otiv", gender: "L", segment: "Private", kk: KK_A, birthDate: "1974-04-18", fbiYtd: 48 * JT,
     accountOpenDate: "2009-02-10",
     accounts: accounts("0012345678", {
-      Tabungan: 4.2, Giro: 3.1, Deposito: 18.5,
+      Tabungan: 4.2, Giro: 3.1, Deposito: 17.192228333,
       "RD Pasar Uang": 1.5, "RD Pendapatan Tetap": 2.3, "RD Campuran": 1.2, "RD Saham": 1.8,
-      Obligasi: 5.8,
+      Obligasi: 5.8, "BRIDS - Stock": 0.681605, Bancassurance: 0.626166667,
     }, "2009-02-10"),
   }),
   customer({
     cif: "0012345679", name: "Sari", gender: "P", segment: "Prioritas", kk: KK_A, birthDate: "1977-09-02", fbiYtd: 6.5 * JT,
     pb: "Dian Pratiwi", accountOpenDate: "2012-07-21",
-    accounts: accounts("0012345679", { Tabungan: 1.6, Giro: 0.3, Deposito: 2.0, "RD Pasar Uang": 0.3 }, "2012-07-21"),
+    accounts: accounts("0012345679", { Tabungan: 1.6, Giro: 0.3, Deposito: 1.6, "RD Pasar Uang": 0.3, Bancassurance: 0.4 }, "2012-07-21"),
   }),
   customer({
     cif: "0012345680", name: "Raka", gender: "L", segment: "Non LNP", kk: KK_A, birthDate: "2003-01-15", fbiYtd: 0.9 * JT,
@@ -94,7 +94,7 @@ const familyA: Customer[] = [
   customer({
     cif: "0012345681", name: "Ratna", gender: "P", segment: "Prioritas", kk: KK_A, birthDate: "1950-11-30", fbiYtd: 3.2 * JT,
     pb: "Dian Pratiwi", accountOpenDate: "1998-05-14",
-    accounts: accounts("0012345681", { Tabungan: 0.9, Deposito: 1.0, Obligasi: 0.2 }, "1998-05-14"),
+    accounts: accounts("0012345681", { Tabungan: 0.9, Deposito: 0.7, Obligasi: 0.2, "BRIDS - Stock": 0.3 }, "1998-05-14"),
   }),
 ]
 
@@ -200,7 +200,7 @@ const familyB: Customer[] = [
 /* Single-purpose customers for the empty and error states. */
 const singles: Customer[] = [
   customer({ cif: "0056789001", name: "Anton Kusuma", segment: "Private", kk: "7371000000000003", birthDate: "1969-03-03", fbiYtd: 39 * JT,
-    accounts: accounts("0056789001", { Tabungan: 3.0, Deposito: 25.0, "RD Pendapatan Tetap": 4.0, Obligasi: 3.0 }) }),
+    accounts: accounts("0056789001", { Tabungan: 3.0, Deposito: 22.0, "RD Pendapatan Tetap": 4.0, Obligasi: 3.0, "BRIDS - Stock": 2.0, Bancassurance: 1.0 }) }),
   customer({ cif: "0056789002", name: "Lukas Gunadi", gender: "L", segment: "Private", kk: "7371000000000004", birthDate: "1972-12-12", fbiYtd: 31 * JT,
     accounts: accounts("0056789002", { Tabungan: 2.5, Giro: 1.5, Deposito: 18.0, "RD Saham": 3.0 }) }),
   customer({ cif: "0056789003", name: "Erna Gunadi", gender: "P", segment: "Prioritas", kk: "7371000000000004", birthDate: "1975-05-05", fbiYtd: 2 * JT, pb: "Dian Pratiwi",

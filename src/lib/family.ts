@@ -2,9 +2,9 @@ import { customers as allCustomers, familyLinks as allLinks, TODAY } from "@/dat
 import type { Account, Customer, FamilyLink, Product, Relation } from "@/data/types"
 
 export const PRODUCTS: Product[] = [
-  "Tabungan", "Giro", "Deposito", "RD Pasar Uang", "RD Pendapatan Tetap", "RD Campuran", "RD Saham", "Obligasi",
+  "Tabungan", "Giro", "Deposito", "RD Pasar Uang", "RD Pendapatan Tetap", "RD Campuran", "RD Saham", "Obligasi", "BRIDS - Stock", "Bancassurance",
 ]
-export const PRODUCT_GROUPS = ["Tabungan", "Giro", "Deposito", "Reksadana", "Obligasi"] as const
+export const PRODUCT_GROUPS = ["Tabungan", "Giro", "Deposito", "Reksadana", "Obligasi", "BRIDS - Stock", "Bancassurance"] as const
 export type ProductGroup = (typeof PRODUCT_GROUPS)[number]
 export const groupOf = (p: Product): ProductGroup => (p.startsWith("RD ") ? "Reksadana" : (p as ProductGroup))
 

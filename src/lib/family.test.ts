@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest"
 import { holdingsOf } from "@/data/funds"
 import { bondsOf } from "@/data/bonds"
+import { stocksOf } from "@/data/stocks"
+import { policiesOf } from "@/data/insurance"
 import { customers, familyLinks } from "@/data/customers"
 import { buildFamily, findCustomer, isMinor, isStale, lookup, offers, PRODUCTS, simulateRefresh } from "./family"
 
@@ -131,6 +133,14 @@ describe("bond drilldown", () => {
         expect(b.reduce((s, x) => s + x.nominal, 0)).toBe(a.balanceIDR)
         expect(b.every((x) => x.nominal % 1e6 === 0)).toBe(true)
       }
+  })
+  it("stocks and policies add up to every saham and bancassurance balance", () => {
+    const accounts = customers.flatMap((c) => c.accounts)
+    const stock = accounts.filter((a) => a.product === "BRIDS - Stock")
+    const polis = accounts.filter((a) => a.product === "Bancassurance")
+    expect(stock.length && polis.length).toBeTruthy()
+    for (const a of stock) expect(sum(stocksOf(a).map((s) => s.value))).toBe(a.balanceIDR)
+    for (const a of polis) expect(sum(policiesOf(a).map((p) => p.investment + p.cashValue))).toBe(a.balanceIDR)
   })
 })
 

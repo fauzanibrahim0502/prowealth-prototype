@@ -3,13 +3,19 @@ import { ChevronRight } from "lucide-react"
 import type { Account, Customer, Product } from "@/data/types"
 import { holdingsOf, type Holding } from "@/data/funds"
 import { bondsOf, type BondHolding } from "@/data/bonds"
-import { cpsSummary, findCustomer, isMinor, isStale, PRODUCTS } from "@/lib/family"
+import { stocksOf, type StockHolding } from "@/data/stocks"
+import { policiesOf, type Policy } from "@/data/insurance"
+import { cpsSummary, findCustomer, groupOf, isMinor, isStale, PRODUCT_GROUPS, PRODUCTS } from "@/lib/family"
 import { date, maskAccount, maskCif, pct, rp, rpFull } from "@/lib/format"
 import { cn } from "@/lib/cn"
 import { ScrollBox, Chip, InfoTip, Kpis, Money, Peek, SegmentChip, StatusChip } from "./ui"
 import { Bar, CATEGORICAL, Donut, Legend, ModeSwitch } from "./charts"
 
 export const productLabel = (p: Product) => p.replace("RD ", "Reksadana ")
+
+/** Pie slices per product group, colored by the group position so a group keeps its color everywhere. */
+export const groupSlices = (products: Record<Product, number>) =>
+  PRODUCT_GROUPS.map((g, i) => ({ key: g, label: g as string, v: PRODUCTS.filter((p) => groupOf(p) === g).reduce((s, p) => s + products[p], 0), color: CATEGORICAL[i] })).filter((s) => s.v > 0)
 
 const unitFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const couponFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
@@ -87,6 +93,82 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
   )
 }
 
+const idr = new Intl.NumberFormat("id-ID")
+/** Full rupiah as ProWealth writes it in these tables: "Rp 626.166.667". */
+const rpExact = (v: number) => `Rp ${idr.format(v)}`
+
+/** Stocks behind the BRIDS - Stock row, with the columns of the ProWealth "BRIDS - Stock" table. */
+function StockDetail({ stocks }: { stocks: StockHolding[] }) {
+  return (
+    <table className="w-full min-w-2xl table-fixed text-sm">
+      <Cols widths={[15, 39, 12, 15, 19]} />
+      <thead>
+        <tr className={detailHead}>
+          <th className="py-2 font-normal whitespace-nowrap">Kode produk</th>
+          <th className="py-2 font-normal">Nama produk</th>
+          <th className="py-2 font-normal whitespace-nowrap">Mata uang</th>
+          <th className="py-2 text-right font-normal whitespace-nowrap">Harga market</th>
+          <th className="py-2 text-right font-normal whitespace-nowrap">Nilai pasar</th>
+        </tr>
+      </thead>
+      <tbody>
+        {stocks.map((s) => (
+          <tr key={s.stock.code} className="border-b border-line last:border-0">
+            <td className="py-2">{s.stock.code}</td>
+            <td className="py-2">{s.stock.name}</td>
+            <td className="py-2">IDR</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpExact(s.stock.price)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpExact(s.value)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** Policies behind the Bancassurance row, with the columns of the ProWealth Bancassurance table. */
+function PolicyDetail({ policies }: { policies: Policy[] }) {
+  return (
+    <table className="w-full min-w-3xl table-fixed text-sm">
+      <Cols widths={[13, 22, 10, 7, 16, 16, 16]} />
+      <thead>
+        <tr className={detailHead}>
+          <th className="py-2 font-normal whitespace-nowrap">Policy number</th>
+          <th className="py-2 font-normal">Nama produk</th>
+          <th className="py-2 font-normal whitespace-nowrap">Mata uang</th>
+          <th className="py-2 text-right font-normal">NAV</th>
+          <th className="py-2 text-right font-normal">Saldo nilai investasi</th>
+          <th className="py-2 text-right font-normal">Saldo nilai tunai</th>
+          <th className="py-2 text-right font-normal">Total saldo</th>
+        </tr>
+      </thead>
+      <tbody>
+        {policies.map((p) => (
+          <tr key={p.number} className="border-b border-line last:border-0">
+            <td className="num py-2">{p.number}</td>
+            <td className="py-2">{p.product}</td>
+            <td className="py-2">IDR</td>
+            <td className="num py-2 text-right">{idr.format(p.nav)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpExact(p.investment)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpExact(p.cashValue)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpExact(p.investment + p.cashValue)}</td>
+          </tr>
+        ))}
+      </tbody>
+    </table>
+  )
+}
+
+/** The detail table behind one product row, or nothing for savings, current accounts and deposits. */
+function detailOf(list: Account[]): ReactNode {
+  const bonds = list.flatMap(bondsOf)
+  if (bonds.length) return <BondDetail bonds={bonds} />
+  const stocks = list.flatMap(stocksOf)
+  if (stocks.length) return <StockDetail stocks={stocks} />
+  const policies = list.flatMap(policiesOf)
+  return policies.length ? <PolicyDetail policies={policies} /> : undefined
+}
+
 /** One row of the composition tree. A row folds open to child rows, or to a detail table with its own columns. */
 type Node = { key: string; label: ReactNode; v: number; children?: Node[]; detail?: ReactNode }
 
@@ -102,8 +184,7 @@ function tree(products: Record<Product, number>, accounts: Account[]): Node[] {
     // The four reksadana types sit together in PRODUCTS, so the group takes the place of the first one.
     if (p === "RD Pasar Uang" && funds.length) nodes.push({ key: "Reksadana", label: "Reksadana", v: funds.reduce((s, n) => s + n.v, 0), children: funds })
     if (p.startsWith("RD ") || !(products[p] > 0)) continue
-    const bonds = of(p).flatMap(bondsOf)
-    nodes.push({ key: p, label: productLabel(p), v: products[p], detail: bonds.length ? <BondDetail bonds={bonds} /> : undefined })
+    nodes.push({ key: p, label: productLabel(p), v: products[p], detail: detailOf(of(p)) })
   }
   return nodes
 }
@@ -113,9 +194,8 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
   const [open, setOpen] = useState<Set<string>>(new Set())
   const [active, setActive] = useState<string | null>(null)
   const toggle = (k: string) => setOpen((s) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n })
-  const rows = PRODUCTS.filter((p) => products[p] > 0).map((p) => ({ p, v: products[p] }))
-  // One fixed color per product, so a product keeps its color for every customer.
-  const slices = rows.map(({ p, v }) => ({ key: p, label: productLabel(p), v, color: CATEGORICAL[PRODUCTS.indexOf(p)] }))
+  // One fixed color per product group, so a group keeps its color for every customer. Seven groups fit the eight colors.
+  const slices = groupSlices(products)
 
   // Behaviour: a row that folds toggles with a click or Enter/Space on its button. Each level indents 24px (16px below 28rem),
   // the chevron width plus its gap, so a child label starts under its parent label. A detail table starts under the label
@@ -175,7 +255,7 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
         <h3 className="heading-3 flex items-center gap-1">
           Komposisi produk
           <InfoTip label="Rincian reksadana dan obligasi">
-            <p>Buka Reksadana atau Obligasi untuk melihat rinciannya. Nama reksa dana, manajer investasi, seri SBN, dan kupon sesuai produk yang dipasarkan BRI. Unit, NAB, imbal hasil, dan nominal merupakan angka ilustratif.</p>
+            <p>Buka Reksadana, Obligasi, BRIDS - Stock, atau Bancassurance untuk melihat rinciannya. Nama reksa dana, manajer investasi, seri SBN, kupon, dan kode saham sesuai produk yang dipasarkan BRI. BRIDS - Stock adalah saham yang dibeli nasabah melalui BRI Danareksa Sekuritas. Unit, NAB, imbal hasil, harga, nomor polis, dan nominal merupakan angka ilustratif.</p>
           </InfoTip>
         </h3>
         <ModeSwitch mode={mode} setMode={setMode} label="Tampilan komposisi" />

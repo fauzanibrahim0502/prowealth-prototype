@@ -59,7 +59,7 @@ If you add `?dev=1` to a result URL, a button appears that simulates a Family Li
 ## Assumptions
 
 - The CPS fields are a mock. Replace them when a real CPS screenshot is available.
-- The CPS products are Tabungan, Giro, Deposito, Reksadana (Pasar Uang, Pendapatan Tetap, Campuran, Saham), and Obligasi. The PRD Bancassurance amounts are folded into Obligasi, so every PRD total stays the same.
+- The CPS products are Tabungan, Giro, Deposito, Reksadana (Pasar Uang, Pendapatan Tetap, Campuran, Saham), Obligasi, BRIDS - Stock, and Bancassurance. BRIDS - Stock is the stock that a customer buys through BRI Danareksa Sekuritas. The new balances were moved out of Deposito, so every PRD family and member total stays the same.
 - The KK and CIF formats are placeholders.
 - The prototype makes no claim of compliance approval. UBO-only consent needs a Compliance review.
 
