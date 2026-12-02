@@ -2,13 +2,14 @@ import { Fragment, useEffect, useLayoutEffect, useRef, useState } from "react"
 import { ChevronLeft, ChevronRight, X } from "lucide-react"
 import type { Family, Member } from "@/lib/family"
 import type { Relation } from "@/data/types"
-import { findCustomer, isMinor, isStale, profitability } from "@/lib/family"
+import { findCustomer, isMinor, isStale, PERIODS, profitability, type Period } from "@/lib/family"
 import { maskCif, pct, rp, rpFull } from "@/lib/format"
 
 /** A negative amount gets a real minus sign in front of "Rp". */
 const signed = (v: number, fmt = rp) => (v < 0 ? `−${fmt(-v)}` : fmt(v))
 import { cn } from "@/lib/cn"
 import { CpsView } from "./CpsView"
+import { Segmented } from "./charts"
 import { ScrollBox, Button, Chip, DetailPopover, InfoTip, Money, Peek, SegmentChip, StatusChip, useToast } from "./ui"
 
 export const relationLabel = (m: Member) => m.label
@@ -185,8 +186,13 @@ function Breakdown({ parts, total }: { parts: [string, number][]; total: number 
 
 export function MemberTable({ family: f, highlight, onOpen }: { family: Family; highlight?: string; onOpen: (i: number) => void }) {
   // Total dana is the family total, which counts a joint account once. CIR comes from the totals, not an average of rows.
-  const sum = f.members.map((m) => profitability(m.customer)).reduce((s, p) => ({ revenue: s.revenue + p.revenue, cost: s.cost + p.cost, cpa: s.cpa + p.cpa }), { revenue: 0, cost: 0, cpa: 0 })
+  const [period, setPeriod] = useState<Period>("YTD")
+  const sum = f.members.map((m) => profitability(m.customer, period)).reduce((s, p) => ({ revenue: s.revenue + p.revenue, cost: s.cost + p.cost, cpa: s.cpa + p.cpa }), { revenue: 0, cost: 0, cpa: 0 })
   return (
+    <div className="flex flex-col gap-3">
+    <div className="flex justify-end">
+      <Segmented value={period} onChange={setPeriod} options={PERIODS.map((p) => [p, p])} label="Periode profitabilitas" />
+    </div>
     <ScrollBox label="Tabel, geser ke samping">
     <table className="sticky-first w-full text-sm whitespace-nowrap">
       <thead>
@@ -198,10 +204,10 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
           <th className="py-2 font-normal">Status</th>
           <th className="hidden py-2 font-normal 2xl:table-cell">PB/RM anggota</th>
           <th className="py-2 text-right font-normal">Total dana</th>
-          <th className="py-2 text-right font-normal">Revenue YTD</th>
-          <th className="py-2 text-right font-normal">Cost YTD</th>
-          <th className="py-2 text-right font-normal">CPA YTD</th>
-          <th className="py-2 text-right font-normal">CIR YTD</th>
+          <th className="py-2 text-right font-normal">Revenue</th>
+          <th className="py-2 text-right font-normal">Cost</th>
+          <th className="py-2 text-right font-normal">CPA</th>
+          <th className="py-2 text-right font-normal">CIR</th>
           <th className="py-2">
             <span className="sr-only">Aksi</span>
           </th>
@@ -210,7 +216,7 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
       <tbody>
         {f.members.map((m, i) => {
           const c = m.customer
-          const p = profitability(c)
+          const p = profitability(c, period)
           return (
             <tr key={c.cif} data-highlight={highlight === c.cif || undefined} className={cn("border-b border-line last:border-0", highlight === c.cif && "bg-accent-soft")}>
               <td className="py-3">
@@ -229,13 +235,13 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
               <td className="hidden py-3 text-quiet 2xl:table-cell">{c.pb}</td>
               <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={rp(m.total)} full={rpFull(m.total)} /></td>
               <td className="py-3 text-right whitespace-nowrap">
-                <DetailPopover title="Revenue YTD" label={`Rincian revenue ${c.name}, ${rpFull(p.revenue)}`} value={rp(p.revenue)}>
+                <DetailPopover title={`Revenue ${period}`} label={`Rincian revenue ${c.name}, ${rpFull(p.revenue)}`} value={rp(p.revenue)}>
                   <Breakdown parts={[["FBI", p.fbi], ["Liability spread", p.spread]]} total={p.revenue} />
                 </DetailPopover>
               </td>
               <td className="py-3 text-right whitespace-nowrap">
                 {p.cost ? (
-                  <DetailPopover title="Cost YTD" label={`Rincian cost ${c.name}, ${rpFull(p.cost)}`} value={rp(p.cost)}>
+                  <DetailPopover title={`Cost ${period}`} label={`Rincian cost ${c.name}, ${rpFull(p.cost)}`} value={rp(p.cost)}>
                     <Breakdown parts={p.costs.map((x) => [`${x.item} (${x.uses}×)`, x.amount])} total={p.cost} />
                   </DetailPopover>
                 ) : (
@@ -268,6 +274,7 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
       </tfoot>
     </table>
     </ScrollBox>
+    </div>
   )
 }
 

@@ -4,7 +4,7 @@ import { bondsOf } from "@/data/bonds"
 import { stocksOf } from "@/data/stocks"
 import { policiesOf } from "@/data/insurance"
 import { customers, familyLinks } from "@/data/customers"
-import { buildFamily, findCustomer, isMinor, isStale, lookup, offers, PRODUCTS, profitability, simulateRefresh } from "./family"
+import { buildFamily, findCustomer, isMinor, isStale, lookup, offers, PERIODS, PRODUCTS, profitability, simulateRefresh } from "./family"
 
 const M = 1e9
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
@@ -157,12 +157,18 @@ describe("specific relation labels", () => {
 
 describe("customer profitability", () => {
   it("revenue = FBI + spread, CPA = revenue − cost, CIR = (revenue − CPA) / revenue", () => {
-    for (const c of customers) {
-      const p = profitability(c)
+    for (const c of customers)
+      for (const period of PERIODS) {
+      const p = profitability(c, period)
       expect(p.revenue).toBe(p.fbi + p.spread)
       expect(p.cpa).toBe(p.revenue - p.cost)
       if (p.revenue) expect(p.cir).toBeCloseTo(p.cost / p.revenue, 10)
     }
+  })
+  it("YTD keeps the FBI on record, and MTD is less than YTD", () => {
+    const otiv = findCustomer("0012345678")!
+    expect(profitability(otiv).fbi).toBe(otiv.fbiYtd)
+    expect(profitability(otiv, "MTD").revenue).toBeLessThan(profitability(otiv).revenue)
   })
   it("gives no services to Non LNP or closed customers", () => {
     expect(profitability(findCustomer("0012345680")!).cost).toBe(0)

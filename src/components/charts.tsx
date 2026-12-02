@@ -30,24 +30,31 @@ export function Bar({ share }: { share: number }) {
   )
 }
 
-export function ModeSwitch({ mode, setMode, label }: { mode: "bar" | "pie"; setMode: (m: "bar" | "pie") => void; label: string }) {
+/** One segmented control for every switch: a view mode, a time period. */
+export function Segmented<T extends string>({ value, onChange, options, label }: {
+  value: T; onChange: (v: T) => void; options: [T, string][]; label: string
+}) {
   return (
     <div role="group" aria-label={label} className="flex rounded-md bg-sunken p-1 text-sm">
-      {(["bar", "pie"] as const).map((m) => (
+      {options.map(([v, text]) => (
         <button
-          key={m}
-          aria-pressed={mode === m}
-          onClick={() => setMode(m)}
+          key={v}
+          aria-pressed={value === v}
+          onClick={() => onChange(v)}
           className={cn(
-            "rounded-sm px-3 py-1 font-semibold transition-colors duration-150",
-            mode === m ? "bg-card text-text shadow-card" : "text-quiet hover:text-text",
+            "rounded-sm px-3 py-1 font-semibold whitespace-nowrap transition-colors duration-150",
+            value === v ? "bg-card text-text shadow-card" : "text-quiet hover:text-text",
           )}
         >
-          {m === "bar" ? "Tabel" : "Diagram"}
+          {text}
         </button>
       ))}
     </div>
   )
+}
+
+export function ModeSwitch({ mode, setMode, label }: { mode: "bar" | "pie"; setMode: (m: "bar" | "pie") => void; label: string }) {
+  return <Segmented value={mode} onChange={setMode} options={[["bar", "Tabel"], ["pie", "Diagram"]]} label={label} />
 }
 
 /**
