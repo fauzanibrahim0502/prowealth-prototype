@@ -120,6 +120,9 @@ describe("mutual fund drilldown", () => {
         expect(h.reduce((s, x) => s + x.value, 0)).toBe(a.balanceIDR)
       }
   })
+  it("units times purchase NAB is the purchase amount", () => {
+    for (const h of customers.flatMap((c) => c.accounts).flatMap(holdingsOf)) expect(h.units * h.buyNav).toBeCloseTo(h.cost, -1)
+  })
   it("non-reksadana accounts have no holdings", () => {
     expect(customers.flatMap((c) => c.accounts).filter((a) => !a.product.startsWith("RD ")).every((a) => holdingsOf(a).length === 0)).toBe(true)
   })

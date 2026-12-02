@@ -38,8 +38,12 @@ export const FUNDS: Partial<Record<Product, Fund[]>> = {
 
 export interface Holding {
   fund: Fund
+  /** Market value at the latest NAB. */
   value: number
   units: number
+  /** Average purchase NAB per unit, and the purchase amount (units times that NAB). */
+  buyNav: number
+  cost: number
 }
 
 /** Same account always gets the same funds. Pick a start fund from the account id. */
@@ -56,5 +60,11 @@ export function holdingsOf(a: Account): Holding[] {
   const picks = a.balanceIDR >= 1e9 && list.length > 1 ? [list[start], list[(start + 1) % list.length]] : [list[start]]
   const first = picks.length > 1 ? Math.round(a.balanceIDR * 0.6) : a.balanceIDR
   const values = picks.length > 1 ? [first, a.balanceIDR - first] : [first]
-  return picks.map((fund, i) => ({ fund, value: values[i], units: values[i] / fund.nav }))
+  return picks.map((fund, i) => {
+    const value = values[i]
+    // Gain since purchase: part of a 1-year return, for a holding of 4 to 13 months. Some equity funds sit at a loss.
+    const s = seed(a.id + fund.name)
+    const gain = fund.return1y * (0.3 + (s % 10) / 10) - (a.product === "RD Saham" && s % 3 === 0 ? 0.12 : 0)
+    return { fund, value, units: value / fund.nav, buyNav: fund.nav / (1 + gain), cost: Math.round(value / (1 + gain)) }
+  })
 }
