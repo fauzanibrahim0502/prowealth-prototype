@@ -102,6 +102,11 @@
 }
 
 @layer base {
+  /* Every table reads from the left: headers and values share one left edge. Tables never override this. */
+  th,
+  td {
+    text-align: left;
+  }
   html {
     font-family: var(--font-sans);
     background: var(--page);

@@ -295,11 +295,11 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
               )}
             </div>
           </td>
-          <td className={cn("py-3 text-right whitespace-nowrap", level === 0 && "font-semibold")}>
+          <td className={cn("py-3 whitespace-nowrap", level === 0 && "font-semibold")}>
             <Money value={rp(n.v)} full={rpFull(n.v)} />
             <span className="num block text-xs font-normal text-quiet @sm:hidden">{pct(n.v / total)}</span>
           </td>
-          <td className="num hidden py-3 text-right text-quiet @sm:table-cell">{pct(n.v / total)}</td>
+          <td className="num hidden py-3 text-quiet @sm:table-cell">{pct(n.v / total)}</td>
           <td className="hidden py-3 @md:table-cell"><Bar share={n.v / total} /></td>
         </tr>
         {isOpen && n.children?.map((c) => render(c, level + 1))}
@@ -332,8 +332,8 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
           <thead>
             <tr className="border-b border-line text-left text-quiet">
               <th className="py-2 pl-6 font-normal">Produk</th>
-              <th className="py-2 text-right font-normal">Saldo</th>
-              <th className="hidden w-16 py-2 text-right font-normal @sm:table-cell">Porsi</th>
+              <th className="py-2 font-normal">Saldo</th>
+              <th className="hidden w-16 py-2 font-normal @sm:table-cell">Porsi</th>
               <th className="hidden w-1/4 py-2 font-normal @md:table-cell">
                 <span className="sr-only">Grafik porsi</span>
               </th>
@@ -411,7 +411,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
                 <th className="py-2 font-normal">Produk</th>
                 <th className="py-2 font-normal whitespace-nowrap">No. rekening</th>
                 <th className="py-2 font-normal">Dibuka</th>
-                <th className="py-2 text-right font-normal">Saldo</th>
+                <th className="py-2 font-normal">Saldo</th>
               </tr>
             </thead>
             <tbody>
@@ -430,7 +430,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
                     <Peek masked={maskAccount(a.number)} full={a.number} label={`nomor rekening ${productLabel(a.product)}`} />
                   </td>
                   <td className="num py-2 whitespace-nowrap text-quiet">{date(a.openDate)}</td>
-                  <td className="py-2 text-right font-semibold whitespace-nowrap">
+                  <td className="py-2 font-semibold whitespace-nowrap">
                     <Money value={rp(a.balanceIDR)} full={rpFull(a.balanceIDR)} />
                   </td>
                 </tr>

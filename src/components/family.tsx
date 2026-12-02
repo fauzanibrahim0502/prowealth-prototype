@@ -186,11 +186,11 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
           <th className="py-2 font-normal">Segmen</th>
           <th className="py-2 font-normal">Status</th>
           <th className="hidden py-2 font-normal 2xl:table-cell">PB/RM anggota</th>
-          <th className="py-2 text-right font-normal">Total dana</th>
-          <th className="py-2 text-right font-normal">Revenue</th>
-          <th className="py-2 text-right font-normal">Cost</th>
-          <th className="py-2 text-right font-normal">CPA</th>
-          <th className="py-2 text-right font-normal">CIR</th>
+          <th className="py-2 font-normal">Total dana</th>
+          <th className="py-2 font-normal">Revenue</th>
+          <th className="py-2 font-normal">Cost</th>
+          <th className="py-2 font-normal">CPA</th>
+          <th className="py-2 font-normal">CIR</th>
           <th className="py-2">
             <span className="sr-only">Aksi</span>
           </th>
@@ -216,13 +216,13 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
               <td className="py-3"><SegmentChip segment={c.segment} /></td>
               <td className="py-3"><StatusChip status={c.status} /></td>
               <td className="hidden py-3 text-quiet 2xl:table-cell">{c.pb}</td>
-              <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={rp(m.total)} full={rpFull(m.total)} /></td>
-              <td className="py-3 text-right whitespace-nowrap">
+              <td className="py-3 font-semibold whitespace-nowrap"><Money value={rp(m.total)} full={rpFull(m.total)} /></td>
+              <td className="py-3 whitespace-nowrap">
                 <DetailPopover title={`Revenue ${period}`} label={`Rincian revenue ${c.name}, ${rpFull(p.revenue)}`} value={rp(p.revenue)}>
                   <Breakdown parts={[["FBI", p.fbi], ["Liability spread", p.spread]]} total={p.revenue} />
                 </DetailPopover>
               </td>
-              <td className="py-3 text-right whitespace-nowrap">
+              <td className="py-3 whitespace-nowrap">
                 {p.cost ? (
                   <DetailPopover title={`Cost ${period}`} label={`Rincian cost ${c.name}, ${rpFull(p.cost)}`} value={rp(p.cost)}>
                     <Breakdown parts={p.costs.map((x) => [`${x.item} (${x.uses}×)`, x.amount])} total={p.cost} />
@@ -231,9 +231,9 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
                   <span className="num">Rp0</span>
                 )}
               </td>
-              <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={signed(p.cpa)} full={signed(p.cpa, rpFull)} /></td>
-              <td className="num py-3 text-right">{p.cir === null ? <span className="text-quiet">–</span> : pct(p.cir)}</td>
-              <td className="py-3 text-right">
+              <td className="py-3 font-semibold whitespace-nowrap"><Money value={signed(p.cpa)} full={signed(p.cpa, rpFull)} /></td>
+              <td className="num py-3">{p.cir === null ? <span className="text-quiet">–</span> : pct(p.cir)}</td>
+              <td className="py-3">
                 <Button variant="ghost" size="sm" className="whitespace-nowrap" onClick={() => onOpen(i)}>
                   Lihat CPS
                 </Button>
@@ -247,11 +247,11 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
           <td className="py-3">Total</td>
           <td colSpan={4} />
           <td className="hidden 2xl:table-cell" />
-          <td className="py-3 text-right whitespace-nowrap"><Money value={rp(f.total)} full={rpFull(f.total)} /></td>
-          <td className="py-3 text-right whitespace-nowrap"><Money value={rp(sum.revenue)} full={rpFull(sum.revenue)} /></td>
-          <td className="py-3 text-right whitespace-nowrap"><Money value={rp(sum.cost)} full={rpFull(sum.cost)} /></td>
-          <td className="py-3 text-right whitespace-nowrap"><Money value={signed(sum.cpa)} full={signed(sum.cpa, rpFull)} /></td>
-          <td className="num py-3 text-right">{sum.revenue ? pct(sum.cost / sum.revenue) : "–"}</td>
+          <td className="py-3 whitespace-nowrap"><Money value={rp(f.total)} full={rpFull(f.total)} /></td>
+          <td className="py-3 whitespace-nowrap"><Money value={rp(sum.revenue)} full={rpFull(sum.revenue)} /></td>
+          <td className="py-3 whitespace-nowrap"><Money value={rp(sum.cost)} full={rpFull(sum.cost)} /></td>
+          <td className="py-3 whitespace-nowrap"><Money value={signed(sum.cpa)} full={signed(sum.cpa, rpFull)} /></td>
+          <td className="num py-3">{sum.revenue ? pct(sum.cost / sum.revenue) : "–"}</td>
           <td />
         </tr>
       </tfoot>

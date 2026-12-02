@@ -68,6 +68,7 @@ slots:
 ## do
 
 - Make every hover darker than the surface under it, never lighter and never a new colour. Use the `hover-dim` utility (a 7% dark layer over the existing background) on every clickable surface. Text links only darken their own colour.
+- Align every table column to the left, numbers included. A base rule in `src/styles.css` sets this for every `th` and `td`, so a table never adds `text-right` or `text-center` to a cell.
 - Put accent blue only on the active nav item, the one primary button per screen, the active tab, the stepper, and links.
 - Show every rupiah value as `Rp38,4 M` with tabular digits and the full value in a tooltip.
 - Keep the "Simulasi konsep, data fiktif" ribbon visible on every screen.

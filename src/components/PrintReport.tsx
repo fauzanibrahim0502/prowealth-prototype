@@ -69,8 +69,8 @@ function Sheet({ r }: { r: Report }) {
             <thead>
               <tr className="border-b border-line text-left text-quiet">
                 <th className="py-2 font-normal">Produk</th>
-                <th className="py-2 text-right font-normal">Nominal</th>
-                <th className="py-2 text-right font-normal">Porsi</th>
+                <th className="py-2 font-normal">Nominal</th>
+                <th className="py-2 font-normal">Porsi</th>
               </tr>
             </thead>
             <tbody>
@@ -82,16 +82,16 @@ function Sheet({ r }: { r: Report }) {
                       {s.label}
                     </span>
                   </td>
-                  <td className="num py-3 text-right font-semibold">{rp(s.v)}</td>
-                  <td className="num py-3 text-right text-quiet">{pct(s.v / r.total)}</td>
+                  <td className="num py-3 font-semibold">{rp(s.v)}</td>
+                  <td className="num py-3 text-quiet">{pct(s.v / r.total)}</td>
                 </tr>
               ))}
             </tbody>
             <tfoot>
               <tr className="border-t-2 border-text font-semibold">
                 <td className="py-3">Total</td>
-                <td className="num py-3 text-right">{rp(r.total)}</td>
-                <td className="num py-3 text-right">100,0%</td>
+                <td className="num py-3">{rp(r.total)}</td>
+                <td className="num py-3">100,0%</td>
               </tr>
             </tfoot>
           </table>

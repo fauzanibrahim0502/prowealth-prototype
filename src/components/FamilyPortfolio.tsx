@@ -65,9 +65,9 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
             <tr className="border-b border-line text-left text-quiet">
               <th className="py-2 font-normal">Produk</th>
               {f.members.map((m) => (
-                <th key={m.customer.cif} className="py-2 text-right font-normal">{shortName(m.customer.name)}</th>
+                <th key={m.customer.cif} className="py-2 font-normal">{shortName(m.customer.name)}</th>
               ))}
-              <th className="py-2 text-right font-semibold text-text">Jumlah</th>
+              <th className="py-2 font-semibold text-text">Jumlah</th>
             </tr>
           </thead>
           <tbody>
@@ -75,31 +75,31 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
               <tr key={g} className="border-b border-line">
                 <td className="py-3">{g}</td>
                 {perMember.map((pm, i) => (
-                  <td key={i} className="py-3 text-right">
+                  <td key={i} className="py-3">
                     {pm[g] ? <Money value={rp(pm[g])} full={rpFull(pm[g])} /> : <span className="text-quiet">–</span>}
                   </td>
                 ))}
-                <td className="py-3 text-right font-semibold"><Money value={rp(gross[g])} full={rpFull(gross[g])} /></td>
+                <td className="py-3 font-semibold"><Money value={rp(gross[g])} full={rpFull(gross[g])} /></td>
               </tr>
             ))}
             <tr className="border-b border-line">
               <td className="py-3">Jumlah per anggota</td>
               {f.members.map((m) => (
-                <td key={m.customer.cif} className="py-3 text-right"><Money value={rp(m.total)} full={rpFull(m.total)} /></td>
+                <td key={m.customer.cif} className="py-3"><Money value={rp(m.total)} full={rpFull(m.total)} /></td>
               ))}
-              <td className="py-3 text-right font-semibold"><Money value={rp(f.sumOfMemberTotals)} full={rpFull(f.sumOfMemberTotals)} /></td>
+              <td className="py-3 font-semibold"><Money value={rp(f.sumOfMemberTotals)} full={rpFull(f.sumOfMemberTotals)} /></td>
             </tr>
             {duplicates > 0 && (
               <tr className="border-b border-line text-quiet">
                 <td className="py-3" colSpan={n + 1}>
                   Dikurangi: rekening gabungan antaranggota yang dihitung satu kali ({f.jointDuplicates.map((d) => productLabel(d.account.product)).join(", ")})
                 </td>
-                <td className="py-3 text-right"><Money value={`−${rp(duplicates)}`} full={`−${rpFull(duplicates)}`} /></td>
+                <td className="py-3"><Money value={`−${rp(duplicates)}`} full={`−${rpFull(duplicates)}`} /></td>
               </tr>
             )}
             <tr className="font-semibold">
               <td className="py-3" colSpan={n + 1}>Total dana keluarga</td>
-              <td className="py-3 text-right text-base"><Money value={rp(f.total)} full={rpFull(f.total)} /></td>
+              <td className="py-3 text-base"><Money value={rp(f.total)} full={rpFull(f.total)} /></td>
             </tr>
           </tbody>
         </table>
