@@ -157,7 +157,7 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
         <tr className={detailHead}>
           <th className="py-2 font-normal">Nama produk</th>
           <th className={th}>Lot</th>
-          <th className={th}>Avg harga beli</th>
+          <th className={th}>Harga beli (Avg)</th>
           <th className={th}>Nominal</th>
           <th className={th}>Harga pasar</th>
           <th className={th}>Nilai pasar</th>
