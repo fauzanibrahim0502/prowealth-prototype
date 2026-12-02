@@ -184,6 +184,8 @@ function Breakdown({ parts, total }: { parts: [string, number][]; total: number 
 }
 
 export function MemberTable({ family: f, highlight, onOpen }: { family: Family; highlight?: string; onOpen: (i: number) => void }) {
+  // Total dana is the family total, which counts a joint account once. CIR comes from the totals, not an average of rows.
+  const sum = f.members.map((m) => profitability(m.customer)).reduce((s, p) => ({ revenue: s.revenue + p.revenue, cost: s.cost + p.cost, cpa: s.cpa + p.cpa }), { revenue: 0, cost: 0, cpa: 0 })
   return (
     <ScrollBox label="Tabel, geser ke samping">
     <table className="sticky-first w-full text-sm whitespace-nowrap">
@@ -271,6 +273,19 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
           )
         })}
       </tbody>
+      <tfoot>
+        <tr className="border-t-2 border-text font-semibold">
+          <td className="py-3">Total</td>
+          <td colSpan={4} />
+          <td className="hidden 2xl:table-cell" />
+          <td className="py-3 text-right whitespace-nowrap"><Money value={rp(f.total)} full={rpFull(f.total)} /></td>
+          <td className="py-3 text-right whitespace-nowrap"><Money value={rp(sum.revenue)} full={rpFull(sum.revenue)} /></td>
+          <td className="py-3 text-right whitespace-nowrap"><Money value={rp(sum.cost)} full={rpFull(sum.cost)} /></td>
+          <td className="py-3 text-right whitespace-nowrap"><Money value={signed(sum.cpa)} full={signed(sum.cpa, rpFull)} /></td>
+          <td className="num py-3 text-right">{sum.revenue ? pct(sum.cost / sum.revenue) : "–"}</td>
+          <td />
+        </tr>
+      </tfoot>
     </table>
     </ScrollBox>
   )
