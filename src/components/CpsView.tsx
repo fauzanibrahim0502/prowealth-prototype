@@ -126,8 +126,10 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
             <td className="num py-2 text-right whitespace-nowrap">{b.bond.maturity}</td>
             <td className="num py-2 text-right whitespace-nowrap">{b.buyMonth}</td>
             <td className="py-2 text-right">
-              <span className="num block">{priceFmt.format(b.buyPrice)}</span>
-              <Chip tone="slate" className="mt-1">{priceTag(b.buyPrice)}</Chip>
+              <span className="inline-flex items-center gap-2">
+                <Chip tone="slate">{priceTag(b.buyPrice)}</Chip>
+                <span className="num">{priceFmt.format(b.buyPrice)}</span>
+              </span>
             </td>
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(b.nominal)}</td>
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(b.paid)}</td>
