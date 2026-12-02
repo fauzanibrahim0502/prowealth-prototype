@@ -179,10 +179,7 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
               <span className="block font-semibold">{s.stock.code}</span>
               <span className="block text-xs text-quiet">{s.stock.name}</span>
             </td>
-            <td className="py-2 text-right">
-              <span className="num block">{idr.format(s.lots)}</span>
-              <span className="num block text-xs text-quiet">{idr.format(s.shares)} lbr</span>
-            </td>
+            <td className="num py-2 text-right">{idr.format(s.lots)}</td>
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(s.avgPrice)}</td>
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(s.cost)}</td>
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(s.stock.price)}</td>
