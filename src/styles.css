@@ -3,7 +3,7 @@
 @import "@fontsource/great-vibes";
 @import "@fontsource/pacifico";
 
-/* Primitive scales. Hue 252 is the BRI blue sampled from the nav pill. */
+/* Hue 252 is the BRI blue, sampled from the nav pill. */
 @theme {
   --color-*: initial;
   --font-*: initial;
@@ -11,7 +11,7 @@
   --font-script: "Great Vibes", "Brush Script MT", cursive;
   --font-logo: "Pacifico", "Brush Script MT", cursive;
 
-  /* fluid scale, ratio 1.2, 16px body at 1280px and up */
+  /* Ratio 1.2, with a 16px body at 1280px and up. */
   --text-xs: 0.8125rem;
   --text-sm: 0.875rem;
   --text-base: 1rem;
@@ -47,7 +47,7 @@
   --text: oklch(0.21 0.03 262);
   --quiet: oklch(0.47 0.02 262);
   --line: oklch(0.92 0.008 252);
-  --field: oklch(0.66 0.02 252); /* 3:1 against the card, for control edges */
+  --field: oklch(0.66 0.02 252); /* 3:1 against the card, the WCAG minimum for control edges */
   --accent: oklch(0.52 0.17 252);
   --accent-hover: oklch(0.46 0.16 252);
   --accent-soft: oklch(0.94 0.03 252);
@@ -64,9 +64,9 @@
   --danger-soft: oklch(0.95 0.03 27);
   --dot: oklch(0.65 0.2 15);
   --scrim: oklch(0.2 0.04 262 / 0.4);
-  /* Hover rule: a hover is always darker than the surface under it. A translucent dark layer works on every surface. */
+  /* A translucent dark layer, so a hover is darker than any surface under it, never lighter. */
   --hover: oklch(0.25 0.04 262 / 0.07);
-  /* banner wash, sampled: light grey left (#D1D1D5), photo right */
+  /* Sampled from the light grey left edge of the banner photo (#D1D1D5). */
   --wash: oklch(0.95 0.004 285);
 }
 
@@ -102,7 +102,7 @@
 }
 
 @layer base {
-  /* Every table reads from the left: headers and values share one left edge. Tables never override this. */
+  /* Headers and values share one left edge, so no table overrides this. */
   th,
   td {
     text-align: left;
@@ -119,17 +119,16 @@
     outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
-  /* After a mouse or touch click, hide the ring. Pressing Tab brings it back (see main.tsx). */
+  /* Pointer users do not need the ring. main.tsx removes data-pointer on Tab. */
   html[data-pointer] :focus-visible { outline: none; }
   .num { font-variant-numeric: tabular-nums; }
-  /* Every table column after the first gets a gutter, so values never run together. */
+  /* Left-aligned columns need a gutter, or their values run together. */
   :where(th, td) + :where(th, td) { padding-left: 1rem; }
   @media (prefers-reduced-motion: reduce) {
     *, *::before, *::after { transition-duration: 0ms !important; animation-duration: 0ms !important; }
   }
 }
 
-/* Banner: photo washed light grey on the left, darker on the right, fading into the page at the bottom. */
 .banner {
   background-image:
     linear-gradient(to bottom, transparent 55%, var(--page) 100%),
@@ -139,7 +138,7 @@
   background-position: 100% 15%;
 }
 
-/* Print: only the report sheet from PrintMenu, on A4. On screen the sheet never shows. */
+/* Only the PrintMenu report sheet prints, on A4. It never shows on screen. */
 .print-report { display: none; }
 @media print {
   @page { size: A4; margin: 16mm; }
@@ -148,16 +147,14 @@
   .print-report { display: flex; min-height: calc(297mm - 32mm); print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }
 
-/* Private tier chip: metallic gold, by request. A diagonal light-dark-light band reads as polish,
-   the inset top line as a highlight. Text stays dark enough for 4.5:1 on the darkest stop. */
+/* Gold by request. The text keeps 4.5:1 contrast on the darkest gradient stop. */
 .chip-gold {
   color: oklch(0.36 0.07 70);
   background: linear-gradient(135deg, oklch(0.97 0.05 95) 0%, oklch(0.86 0.12 88) 38%, oklch(0.95 0.07 95) 52%, oklch(0.8 0.12 82) 100%);
   box-shadow: inset 0 1px 0 oklch(1 0 0 / 0.75), inset 0 0 0 1px oklch(0.72 0.11 80), 0 1px 2px oklch(0.5 0.1 75 / 0.25);
 }
 
-/* Heading scale. heading-1: the person. heading-3: every section and panel title, one calm size.
-   Layout classes (flex, gap) go next to these, never size or weight. */
+/* Add only layout classes next to these, never size or weight, so headings keep one scale. */
 @utility heading-1 {
   font-size: var(--text-3xl);
   font-weight: 600;
@@ -170,19 +167,14 @@
   line-height: 1.4;
 }
 
-/*
- * Wide tables   Type: reflow
- * | narrow | scroll sideways inside .table-scroll, first column pinned (.sticky-first) |
- * | wide   | full table, nothing scrolls                                              |
- */
 @layer components {
-  /* position: relative keeps absolutely positioned children (screen-reader labels) inside the scroll box. */
+  /* position: relative keeps absolutely positioned screen-reader labels inside the scroll box. */
   .table-scroll {
     position: relative;
     overflow-x: auto;
     overscroll-behavior-x: contain;
   }
-  /* Phones: the pinned column wraps and stays narrow, with a hairline at its edge. 768px+: one line, no cap. */
+  /* On phones the pinned column wraps and stays narrow, so the scrolled columns keep room. */
   .sticky-first :where(th, td):first-child {
     position: sticky;
     left: 0;
@@ -205,19 +197,14 @@
   }
 }
 
-/*
- * The one hover rule: a 7% dark layer over whatever the element already shows.
- * Grey gets darker grey, white gets light grey, blue gets darker blue. Never lighter, never a new colour.
- * Use `hover-dim` on every clickable surface. Text links only darken their own colour.
- */
+/* Use on every clickable surface: it darkens what is already there, never lightens or recolors. */
 @utility hover-dim {
   &:hover:not(:disabled, [aria-disabled="true"]) {
     background-image: linear-gradient(var(--hover), var(--hover));
   }
 }
 
-/* Scroll cue for .table-scroll: a soft shadow on an edge appears only while more columns hide behind it.
-   The "local" layers cover the shadows at the true ends, the "scroll" layers stay at the box edges. */
+/* Local layers cover the edge shadows at the true ends, so a shadow shows only where columns hide. */
 @layer components {
   .table-scroll {
     background:

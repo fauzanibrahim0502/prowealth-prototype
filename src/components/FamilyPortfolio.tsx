@@ -111,7 +111,7 @@ export function FamilyPortfolio({ family: f }: { family: Family }) {
   )
 }
 
-/** FR-45, investment products only: one row per member, the products to offer as chips, the ones held as quiet text. */
+// FR-45 asks for investment products only.
 function Offers({ family: f }: { family: Family }) {
   const list = offers(f)
   const held = (missing: string[]) => INVESTMENT_PRODUCTS.filter((p) => !missing.includes(p)).map(productLabel).join(", ")
@@ -124,7 +124,6 @@ function Offers({ family: f }: { family: Family }) {
         </InfoTip>
       </h3>
       {list.length ? (
-        // Offers   Type: stack | < 768px: name, chips, held line stacked per member | 768px+: three columns with a header row
         <div className="text-sm">
           <div aria-hidden className="hidden border-b border-line py-2 text-quiet md:grid md:grid-cols-[10rem_1fr_14rem] md:gap-x-4">
             <span>Anggota</span>

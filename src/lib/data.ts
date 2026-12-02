@@ -17,5 +17,4 @@ export const setSimulated = (on: boolean) => {
   } catch {}
 }
 
-/** The dataset the screens read: the base data, or the dev refresh from FR-57. */
 export const currentData = () => (isSimulated() ? simulateRefresh() : { customers: baseCustomers, links: baseLinks })

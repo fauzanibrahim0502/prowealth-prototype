@@ -1,19 +1,17 @@
 import type { Account, Customer, FamilyLink, Product } from "./types"
 import { holdingsOf } from "./funds"
 
-// Synthetic data only. All names and numbers are fictional.
-// Bancassurance and BRIDS - Stock balances were moved out of Deposito, so every PRD family and member total shows the same.
-// src/data/data.test.ts checks every rule these numbers must follow. Run `pnpm test` after any change here.
+// Fictional data. Bancassurance and stock balances came out of Deposito, so PRD totals still match.
 
 const M = 1_000_000_000
 const JT = 1_000_000
 
 let seq = 1000
-/** BRI-style 15-digit number, fictional: branch 0234, product 01, serial, suffix. */
+/** Fictional, in the BRI 15-digit layout: branch 0234, product 01, serial, suffix. */
 const accountNumber = (n: number) => `0234-01-${String(n).padStart(6, "0")}-50-${n % 10}`
 type Row = Partial<Record<Product, number>>
 
-/** The first account opens on the given date. Each next product opens 7 months later, never after 1 Oct 2026. */
+// Real customers open products over years; the cap keeps every purchase after its account opened.
 const openedLater = (date: string, months: number) => {
   const d = new Date(`${date}T00:00:00Z`)
   d.setUTCMonth(d.getUTCMonth() + months)
@@ -21,7 +19,7 @@ const openedLater = (date: string, months: number) => {
   return iso < "2026-10-01" ? iso : "2026-10-01"
 }
 
-/** One account per product, amounts in miliar. */
+/** Row amounts are in miliar. */
 function accounts(cif: string, row: Row, openDate = "2018-03-12"): Account[] {
   return Object.entries(row)
     .filter(([, v]) => v !== undefined)
@@ -41,7 +39,7 @@ const PB = "Fauzan Ibrahim"
 const BR = "SLP Makassar"
 const AS_OF = "2026-11-29"
 
-/** Fictional KTP addresses in Makassar. One household per KK, so every member of a KK shares one address. */
+/** Fictional Makassar addresses, keyed by KK so every member of a household shares one. */
 const STREETS = [
   "Jl. Boulevard No. 18, Kel. Masale, Kec. Panakkukang",
   "Jl. Hertasning Raya No. 42, Kel. Tidung, Kec. Rappocini",
@@ -53,7 +51,7 @@ const STREETS = [
 ]
 const address = (key: string) => `${STREETS[Number(key.slice(-2)) % STREETS.length]}, Kota Makassar, Sulawesi Selatan`
 
-/** NIK layout: 6-digit region, birth date as DDMMYY (day plus 40 for women), 4-digit serial. */
+/** Real NIK layout: 6-digit region, birth date as DDMMYY (day plus 40 for women), 4-digit serial. */
 function nik(c: { cif: string; kk: string | null; birthDate: string; gender?: "L" | "P" }) {
   const [y, m, d] = c.birthDate.split("-")
   const day = String(Number(d) + (c.gender === "P" ? 40 : 0)).padStart(2, "0")
@@ -79,14 +77,7 @@ function customer(c: Omit<Customer, "kkQuality" | "status" | "pb" | "branch" | "
 
 const seed = (s: string) => [...s].reduce((h, ch) => (h * 31 + ch.charCodeAt(0)) >>> 0, 23)
 
-/**
- * Makes balances look like a real statement while every total keeps the value the screen shows:
- * - a mutual fund row is a round purchase amount, and its balance becomes the market value of the units bought
- * - Tabungan absorbs the fund gain or loss, plus an uneven tail under Rp500 rb, because real savings balances are
- *   never round. Giro gives the tail back when there is one. Without a Giro the total moves by less than Rp500 rb,
- *   which never changes a total as the screen rounds it.
- * Deposito, bonds, stock lots and policies keep the amounts written in the rows.
- */
+// Funds show market value and Tabungan absorbs the gain, so every total keeps its displayed value.
 function settle(accs: Account[]): Account[] {
   let shift = 0
   const out = accs.map((a) => {
@@ -102,6 +93,7 @@ function settle(accs: Account[]): Account[] {
     if (shift) throw new Error(`${accs[0]?.id}: a mutual fund needs a Tabungan to absorb its gain`)
     return out
   }
+  // Real savings are never round. Without a Giro to repay it, the tail stays under display rounding.
   const tail = seed(savings.id) % 500_000
   return out.map((a) => (a === savings ? { ...a, balanceIDR: a.balanceIDR - shift + tail } : a === current ? { ...a, balanceIDR: a.balanceIDR - tail } : a))
 }
@@ -202,7 +194,7 @@ const familyG: Customer[] = [
   }),
 ]
 
-/* Family B: 9 verified members (10 people, the design maximum), one USD deposito, one stale CPS, one pending link. */
+/* Family B: 10 people (the design maximum), one USD deposito, one stale CPS, one pending link. */
 const usdB: Account = {
   id: "0045678903-usd", product: "Deposito", number: "0234-01-007781-30-5", balanceIDR: 100_000 * 18_000,
   currency: { code: "USD", amount: 100_000, rate: 18_000 }, openDate: "2022-02-14",

@@ -5,7 +5,7 @@ import { ToastProvider } from "@/components/ui"
 import { Lookup } from "@/pages/Lookup"
 import { Result } from "@/pages/Result"
 
-/** PM-05: "R" or Esc anywhere outside a field restarts the demo. Esc inside the drawer only closes it. */
+// PM-05: R or Esc restarts the demo, but Esc inside the drawer must only close the drawer.
 function ResetShortcut() {
   const navigate = useNavigate()
   useEffect(() => {
@@ -38,7 +38,7 @@ export function App() {
   )
 }
 
-/** A new navigation remounts the form, so Reset demo also clears the fields. */
+// A new navigation remounts the form, so Reset demo also clears the fields.
 function FreshLookup() {
   return <Lookup key={useLocation().key} />
 }

@@ -24,6 +24,10 @@ The build is one self-contained HTML file. The fonts and the banner photo are in
 
 Run `pnpm test`. The tests cover the family totals, the joint account rule, UBO selection, lookup errors, and the empty states.
 
+## Comment rule
+
+A comment explains why, in one line of at most 100 characters. The code itself shows what it does. Run `pnpm lint` to check the comments. `pnpm test` runs the same check, so a long comment fails the deploy.
+
 ## Demo script
 
 1. "Ini ProWealth yang sudah kita pakai, dan ini menu baru Family Customer View." Point to the BARU badge.

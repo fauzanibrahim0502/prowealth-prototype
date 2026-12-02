@@ -1,17 +1,13 @@
 import type { Account } from "./types"
 import { NOW, toIndex, toMonth } from "./months"
 
-// Retail government bond (SBN ritel) series issued in 2026 and distributed by BRI through BRImo, SBN Online
-// and branches (researched 30 Nov 2026: OCBC 2026 SBN schedule, Kontan on BRI ORI030 and SBR015,
-// Bareksa on ST016, SR024, SR025). Coupons are the official ones. Maturity months are taken from the
-// settlement month plus tenor and are approximate. Holdings and nominal amounts are illustrative.
+// Real 2026 SBN ritel coupons, researched 30 Nov 2026. Maturities approximate, holdings illustrative.
 
 export interface Bond {
   series: string
-  /** ORI and SR trade on the secondary market. SBR and ST do not. */
+  /** ORI and SR can be sold before maturity. SBR and ST cannot. */
   tradable: boolean
   coupon: number
-  /** "Mei 2030" style, approximate except where the source gives the date. */
   maturity: string
 }
 
@@ -26,25 +22,24 @@ export const BONDS: Bond[] = [
 
 export interface BondHolding {
   bond: Bond
-  /** Face value. The CPS balance carries the face value, so the series add up to it. */
+  /** Face value, because the CPS balance carries face value and the series must add up to it. */
   nominal: number
-  /** "Jun 2026" style. */
   buyMonth: string
-  /** Prices in % of face value. Par = 100, premium above, discount below. */
+  /** Percent of face value, the way SBN prices are quoted. */
   buyPrice: number
-  /** None for SBR and ST: they cannot be sold, so they have no market price, no current yield and no PNL. */
+  /** Null for SBR and ST: not tradable, so no market price, current yield or PNL. */
   marketPrice: number | null
-  /** Face value × price. A series with no market price is worth its face value, which is what it pays back. */
   paid: number
+  /** A non-tradable series is worth its face value, because that is what it pays back. */
   market: number
   ytmBuy: number
   ytmNow: number | null
 }
 
-/** Approximate yield to maturity in a year fraction: (coupon + pull to par per year) / average of price and par. */
+// The standard YTM approximation, close enough for display without an iterative solve.
 const ytm = (coupon: number, price: number, years: number) => (coupon * 100 + (100 - price) / years) / ((100 + price) / 2)
 
-/** Otiv, the main demo customer, matches the reference rows: one series at issue, one bought later below par. */
+// Otiv matches the reference screenshot: one series at issue, one bought later below par.
 const FIXED: Record<string, { buyMonth: string; buyPrice: number; marketPrice: number }> = {
   "0012345678-Obligasi:ORI029T3": { buyMonth: "Feb 2026", buyPrice: 100, marketPrice: 101.2 },
   "0012345678-Obligasi:SR024T5": { buyMonth: "Jun 2026", buyPrice: 98.75, marketPrice: 100.35 },
@@ -52,10 +47,6 @@ const FIXED: Record<string, { buyMonth: string; buyPrice: number; marketPrice: n
 
 const seed = (s: string) => [...s].reduce((h, c) => (h * 31 + c.charCodeAt(0)) >>> 0, 11)
 
-/**
- * Prices one holding. SBR and ST do not trade: they are bought at issue at par and have no market price.
- * ORI and SR are bought at issue at par, or later on the secondary market, and are marked to an illustrative market price.
- */
 function price(a: Account, bond: Bond, nominal: number): BondHolding {
   const issued = toIndex(bond.maturity) - Number(bond.series.match(/T(\d+)$/)![1]) * 12
   const s = seed(`${a.id}:${bond.series}`)
@@ -74,10 +65,7 @@ function price(a: Account, bond: Bond, nominal: number): BondHolding {
   }
 }
 
-/**
- * Splits one Obligasi account into series whose face values add up exactly to its balance.
- * Rp1 M and above is spread over two series, about 60/40 rounded to Rp100 jt. Smaller balances sit in one series.
- */
+// Splits round to Rp100 jt because people buy bonds in round amounts.
 export function bondsOf(a: Account): BondHolding[] {
   if (a.product !== "Obligasi" || a.balanceIDR <= 0) return []
   const start = seed(a.id) % BONDS.length

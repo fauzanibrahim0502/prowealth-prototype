@@ -4,9 +4,7 @@ import { pct, rp, rpFull } from "@/lib/format"
 import { cn } from "@/lib/cn"
 import { Money, Segmented } from "./ui"
 
-// Categorical slots in fixed order, darkened to sit with the UI tones (BRI blue L 0.52, navy L 0.33).
-// Validated with the dataviz palette checker: adjacent CVD ΔE 9.8, normal-vision ΔE 19.3, all 8 at 3:1 or more
-// on the card. Charts still print name, value and share beside each swatch. Never more than 8: the rest folds into "Lainnya".
+// Checked with the dataviz palette tool: adjacent CVD ΔE 9.8, all 8 at 3:1 or more on the card.
 export const CATEGORICAL = [
   "oklch(0.5 0.14 252)",
   "oklch(0.58 0.15 45)",
@@ -21,7 +19,7 @@ const OTHER = "oklch(0.62 0.015 262)"
 
 export type Slice = { key: string; label: string; v: number; color: string }
 
-/** One thin single-hue bar per row. The table carries the numbers, so the bar only shows share. */
+// The table carries the numbers, so the bar only shows share.
 export function Bar({ share }: { share: number }) {
   return (
     <span className="block h-2 w-full rounded-full bg-sunken" aria-hidden>
@@ -34,10 +32,6 @@ export function ModeSwitch({ mode, setMode, label }: { mode: "bar" | "pie"; setM
   return <Segmented value={mode} onChange={setMode} options={[["bar", "Tabel"], ["pie", "Diagram"]]} label={label} />
 }
 
-/**
- * Donut with a 2px gap between slices. Hovering a slice, or its legend row,
- * shows the label and share in the hole with the amount below, and dims the other slices.
- */
 export function Donut({ rows, total, active, setActive, onPick, small }: {
   rows: Slice[]; total: number; active: string | null; setActive: (k: string | null) => void; onPick?: (k: string) => void; small?: boolean
 }) {
@@ -116,7 +110,7 @@ export function Legend({ rows, total, active, setActive, onPick, canOpen, open }
   )
 }
 
-/** Colors follow the row order. Past 8 rows, the smallest fold into one gray "Lainnya" slice. */
+// Past 8 hues the slices stop being distinguishable, so the smallest fold into Lainnya.
 export function toSlices(rows: { key: string; label: string; v: number }[]): Slice[] {
   if (rows.length <= CATEGORICAL.length) return rows.map((r, i) => ({ ...r, color: CATEGORICAL[i] }))
   const keep = [...rows].sort((a, b) => b.v - a.v).slice(0, CATEGORICAL.length - 1)
@@ -128,7 +122,7 @@ export function toSlices(rows: { key: string; label: string; v: number }[]): Sli
   ]
 }
 
-/** Share breakdown with a Tabel / Diagram switch. The table always lists every row. */
+// The table lists every row, so nothing is lost when the pie folds the smallest into Lainnya.
 export function ShareChart({ title, rows, total }: { title: ReactNode; rows: { key: string; label: string; v: number }[]; total: number }) {
   const [mode, setMode] = useState<"bar" | "pie">("bar")
   const [active, setActive] = useState<string | null>(null)

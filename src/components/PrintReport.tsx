@@ -35,7 +35,7 @@ function memberReport(c: Customer): Report {
   }
 }
 
-/** One A4 page for the client: total funds and the product composition as a pie with values. */
+// Must fit on one A4 page for the client.
 function Sheet({ r }: { r: Report }) {
   const slices: Slice[] = groupSlices(r.products)
   return (
@@ -105,7 +105,6 @@ function Sheet({ r }: { r: Report }) {
   )
 }
 
-/** "Cetak" with a choice: the family portfolio, or one member's statement. */
 export function PrintMenu({ family: f }: { family: Family }) {
   const [open, setOpen] = useState(false)
   const [report, setReport] = useState<Report | null>(null)
@@ -123,7 +122,7 @@ export function PrintMenu({ family: f }: { family: Family }) {
     }
   }, [open])
 
-  // Render the sheet first, then open the print dialog. Clear it once printing is done.
+  // Print on the next frame, so the sheet is in the DOM before the print dialog opens.
   useEffect(() => {
     if (!report) return
     const done = () => setReport(null)
@@ -139,7 +138,6 @@ export function PrintMenu({ family: f }: { family: Family }) {
     setOpen(false)
     setReport(r)
   }
-  // Each option reads as a button: icon, hover tint in the accent, and a pointer.
   const item = "group flex w-full cursor-pointer items-center gap-3 rounded-sm px-3 py-2.5 text-left text-sm hover-dim transition-colors duration-150"
   const icon = "size-4 shrink-0 text-quiet"
 

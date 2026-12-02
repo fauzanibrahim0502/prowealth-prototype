@@ -12,7 +12,7 @@ export interface NavItem {
   chevron?: boolean
 }
 
-// Order follows the "Fitur Marketing Desk" list. Move the Family Customer View entry to change its place.
+// Order follows the "Fitur Marketing Desk" list.
 export const nav: { dashboard: NavItem; section: string; items: NavItem[] } = {
   dashboard: { label: "Dashboard", icon: LayoutGrid },
   section: "Marketing Desk",

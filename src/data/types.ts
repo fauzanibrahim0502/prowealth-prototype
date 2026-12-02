@@ -24,7 +24,7 @@ export interface Account {
   /** Full number. Screens show it masked until the user reveals it. */
   number: string
   balanceIDR: number
-  /** Mutual fund accounts only: the total purchase amount. The balance is the market value of the units bought with it. */
+  /** Mutual funds only: the round purchase amount, while the balance is the market value. */
   costIDR?: number
   currency?: { code: "USD"; amount: number; rate: number }
   openDate: string

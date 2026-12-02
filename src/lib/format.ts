@@ -1,7 +1,7 @@
 const nf = (digits: number) =>
   new Intl.NumberFormat("id-ID", { minimumFractionDigits: digits, maximumFractionDigits: digits })
 
-/** Project shorthand: M = miliar, juta below that. `Rp38,4 M`, `Rp450 jt`. */
+// Indonesian shorthand: M is miliar (1e9), not million, and jt is juta.
 export function rp(n: number) {
   if (n === 0) return "Rp0"
   if (Math.abs(n) >= 1e12) return `Rp${nf(2).format(n / 1e12)} T`
@@ -18,12 +18,11 @@ export const date = (iso: string) =>
 
 export const maskCif = (cif: string) => `${cif.slice(0, 2)}••••${cif.slice(-4)}`
 export const maskKK = (kk: string) => `${kk.slice(0, 4)}••••••••${kk.slice(-4)}`
-/** "081245678901" -> "0812-••••-8901". */
 export const maskPhone = (p: string) => `${p.slice(0, 4)}-••••-${p.slice(-4)}`
 export const phone = (p: string) => `${p.slice(0, 4)}-${p.slice(4, 8)}-${p.slice(8)}`
-/** "Budi Santoso" -> "Budi", but "Pak Salim" stays whole. */
+// "Pak" is an honorific, so the first word alone would lose the name.
 export const shortName = (name: string) => (name.startsWith("Pak ") ? name : name.split(" ")[0])
-/** Keeps the last seven digits (serial end plus suffix): `••••-••-••1007-50-7`. */
+// Seven digits keep the serial end and suffix, which tell accounts apart.
 export function maskAccount(n: string) {
   let keep = 7
   return [...n].reverse().map((ch) => (/\d/.test(ch) ? (keep-- > 0 ? ch : "•") : ch)).reverse().join("")

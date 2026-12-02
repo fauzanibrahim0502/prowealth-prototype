@@ -7,7 +7,8 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "lint": "vitest run src/comments.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.0",

@@ -70,11 +70,7 @@ export function Button({
   )
 }
 
-/**
- * A tooltip in the browser top layer (native popover), placed against the viewport.
- * No scroll container, table or open dialog can clip it, and it is kept 8px inside the screen.
- * It flips to the other side of the anchor when there is no room, and closes on scroll.
- */
+// Native popover lives in the top layer, so no scroll box, table or open dialog can clip it.
 function Floating({
   anchor, open, onClose, id, prefer = "below", card, className, children,
 }: {
@@ -83,7 +79,6 @@ function Floating({
   onClose: () => void
   id: string
   prefer?: "above" | "below"
-  /** A clickable card instead of a dark tooltip. */
   card?: boolean
   className?: string
   children: ReactNode
@@ -142,7 +137,7 @@ function useHover() {
   return { open, close, handlers }
 }
 
-/** Hover or focus shows the text. Focusable only when it explains something, not on every number. */
+// Focusable is opt-in, so keyboard users do not have to tab through every number.
 export function Tip({ tip, children, focusable }: { tip: ReactNode; children: ReactNode; focusable?: boolean }) {
   const id = useId()
   const anchor = useRef<HTMLElement>(null)
@@ -165,7 +160,6 @@ export function Tip({ tip, children, focusable }: { tip: ReactNode; children: Re
   )
 }
 
-/** Short value with the full rupiah in a tooltip. Screen readers get the full value. */
 export function Money({ value, full, className }: { value: string; full: string; className?: string }) {
   return (
     <span className={cn("num", className)}>
@@ -177,7 +171,6 @@ export function Money({ value, full, className }: { value: string; full: string;
   )
 }
 
-/** One segmented control for every switch: a view mode, a time period. */
 export function Segmented<T extends string>({ value, onChange, options, label, small }: {
   value: T; onChange: (v: T) => void; options: [T, string][]; label: string; small?: boolean
 }) {
@@ -200,7 +193,6 @@ export function Segmented<T extends string>({ value, onChange, options, label, s
     </div>
   )
 }
-/** The parts of one figure, then its total under a hairline. */
 export function Breakdown({ parts, total }: { parts: [string, number][]; total: number }) {
   const line = (label: string, v: number) => (
     <div className="flex justify-between gap-4">
@@ -217,13 +209,7 @@ export function Breakdown({ parts, total }: { parts: [string, number][]; total: 
 }
 
 
-/** One row of headline figures, all at the same size. A figure with `detail` opens its breakdown when clicked. */
-/**
- * KPI row   Type: reflow
- * | narrow | 2 columns, no dividers                      |
- * | wide   | one row, hairline dividers ("divider" class) |
- * The caller passes the grid columns and the divider class for the same breakpoint.
- */
+// Caller passes grid columns and divider for the same breakpoint, so dividers match the reflow.
 export function Kpis({ items, className, divider }: {
   items: { label: ReactNode; value: string; full: string; detail?: { title: string; body: ReactNode } }[]; className?: string; divider?: string
 }) {
@@ -266,11 +252,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
   )
 }
 
-/**
- * Masked identifier with a reveal toggle. Both versions sit in one grid cell and the hidden one keeps
- * its width, so the column and the eye button never move when the user toggles.
- * Every value starts masked again on the next screen.
- */
+// Both values share one grid cell, so the column and the eye button never shift on toggle.
 export function Peek({ masked, full, label }: { masked: string; full: string; label: string }) {
   const [shown, setShown] = useState(false)
   return (
@@ -295,10 +277,7 @@ export function Peek({ masked, full, label }: { masked: string; full: string; la
   )
 }
 
-/**
- * The one pattern for explanations: an (i) next to a heading or label. Hover or keyboard focus opens it,
- * so footnotes stay out of the layout. Data, warnings and empty states never go in here.
- */
+// Explanations only, to keep footnotes out of the layout. Never data, warnings or empty states.
 export function InfoTip({ label, children }: { label: string; children: ReactNode }) {
   const id = useId()
   const anchor = useRef<HTMLButtonElement>(null)
@@ -328,10 +307,7 @@ export function InfoTip({ label, children }: { label: string; children: ReactNod
   )
 }
 
-/**
- * Sideways scroll box for wide tables. Focusable and named, so keyboard users can scroll it with the arrow keys.
- * Phones scroll, wide screens never do (see .table-scroll and .sticky-first in styles.css).
- */
+// Focusable and named, so keyboard users can scroll it with the arrow keys.
 export function ScrollBox({ label, className, children }: { label: string; className?: string; children: ReactNode }) {
   return (
     <div role="region" aria-label={label} tabIndex={0} className={cn("table-scroll rounded-sm", className)}>
@@ -340,11 +316,7 @@ export function ScrollBox({ label, className, children }: { label: string; class
   )
 }
 
-/**
- * A number that opens a small card with its breakdown, placed under the number.
- * Click toggles it. The X, Esc, a click outside or scrolling closes it, and focus goes back to the number.
- * The dotted underline marks a number that has more detail, without a new colour.
- */
+// A dotted underline marks a number with more detail, so no new colour is needed.
 export function DetailPopover({ label, title, value, children }: { label: string; title: string; value: ReactNode; children: ReactNode }) {
   const id = useId()
   const anchor = useRef<HTMLButtonElement>(null)
@@ -397,7 +369,6 @@ export function DetailPopover({ label, title, value, children }: { label: string
   )
 }
 
-/** The Revenue headline figure: an MTD/YTD switch beside the label, and the FBI + liability spread breakdown on click. */
 export function revenueKpi<P extends string>(
   p: { fbi: number; spread: number; revenue: number },
   period: P,

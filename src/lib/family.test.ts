@@ -17,7 +17,7 @@ describe("AC-05 consistency: family total = Σ members − joint duplicates = Σ
     ["Family G", "0034567801", 44.5],
   ])("%s", (_, cif, expected) => {
     const f = buildFamily(cif)
-    // The screen shows the total to one decimal in miliar. The parts must add up to the rupiah.
+    // The PRD totals are rounded to one decimal miliar, so compare them through rp().
     expect(rp(f.total)).toBe(rp(expected * M))
     expect(f.total).toBe(f.sumOfMemberTotals - sum(f.jointDuplicates.map((d) => d.duplicateIDR)))
     expect(f.total).toBe(sum(PRODUCTS.map((p) => f.products[p])))

@@ -76,17 +76,11 @@ function Item({ item }: { item: NavItem }) {
   )
 }
 
-/*
- * Sidebar   Type: transform
- * | < 1024px | off-canvas drawer, opened by the menu button, closed by the scrim, Esc or navigation |
- * | 1024px+  | sticky column on the left, menu button hidden                                         |
- * One component for both: below lg it is fixed and slides in, from lg it sits in the flow.
- */
+// One component for both layouts: a fixed drawer below lg, a sticky column in the flow from lg.
 function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { pathname } = useLocation()
   useEffect(onClose, [pathname, onClose])
-  // Open: focus the first menu item and mark the page, so the reset shortcut and the content behind stay out of the way.
-  // Close: give focus back to the menu button.
+  // The data-menu-open mark keeps the reset shortcut away while the drawer is open.
   useEffect(() => {
     if (!open) return
     const root = document.documentElement
@@ -127,11 +121,6 @@ function Sidebar({ open, onClose }: { open: boolean; onClose: () => void }) {
   )
 }
 
-/*
- * Top bar   Type: contract
- * | < 1024px | menu button left, icon pill right, both below the ribbon |
- * | 1024px+  | icon pill only, top right (today)                         |
- */
 function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean }) {
   const toast = useToast()
   const placeholder = () => toast("Menu ini berada di luar scope simulasi")
@@ -167,9 +156,9 @@ function TopBar({ onMenu, menuOpen }: { onMenu: () => void; menuOpen: boolean })
   )
 }
 
-/** First letter in the script face, like "Form Add New Customer" in ProWealth. */
+// Script first letter matches ProWealth page titles, for example "Form Add New Customer".
 export function PageBanner({ title }: { title: string }) {
-  // Banner   Type: contract | < 1024px: height follows the title, card starts one gutter below it (16px, 24px from 640px) | 1024px+: fixed 17rem photo band (today)
+  // Below 1024px the height follows the title, so the card starts one gutter below it.
   return (
     <header className="banner relative px-4 pt-24 pb-24 sm:px-6 sm:pb-26 lg:h-68 lg:px-8 lg:pt-20 lg:pb-0">
       <h1 className="text-3xl font-normal tracking-tight text-text">
@@ -196,7 +185,6 @@ export function AppShell({ children }: { children: ReactNode }) {
   )
 }
 
-/** Shown once, at the top of the page. */
 export function SimRibbon() {
   return (
     <p className="no-print fixed top-0 left-1/2 z-(--z-ribbon) -translate-x-1/2 rounded-b-md bg-warn px-3 py-1 text-xs font-semibold text-card">
@@ -205,7 +193,7 @@ export function SimRibbon() {
   )
 }
 
-/** Banner plus the white card that overlaps it, like every ProWealth page. */
+// The card overlaps the banner, as on every ProWealth page.
 export function Page({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <>

@@ -1,12 +1,10 @@
 import type { Account } from "./types"
 
-// Stocks held through BRI Danareksa Sekuritas (BRIDS). Tickers and names are real IDX listings, written as the
-// ProWealth "BRIDS - Stock" table shows them. Prices and values are illustrative for the prototype.
+// Real IDX tickers, named as the ProWealth "BRIDS - Stock" table shows them. Prices are illustrative.
 
 export interface Stock {
   code: string
   name: string
-  /** Market price per share in rupiah. */
   price: number
 }
 
@@ -20,24 +18,18 @@ export const STOCKS: Stock[] = [
 
 export interface StockHolding {
   stock: Stock
-  /** One lot is 100 shares. */
   lots: number
   shares: number
-  /** "Feb 2026" style: the month of the first purchase. */
+  /** The first purchase, because avgPrice also averages later buys. */
   buyMonth: string
-  /** Average purchase price per share. */
   avgPrice: number
-  /** Shares × average purchase price, and shares × market price. */
   cost: number
   value: number
 }
 
 const LOT = 100
 
-/**
- * Every stock account as whole lots: [code, lots, average purchase price, month of the first purchase]. Shares × market price adds up exactly to the
- * account balance, so these lists and the balances in customers.ts change together. Otiv matches the reference rows.
- */
+// Shares at market price must equal the balance in customers.ts. Otiv matches the reference image.
 const HOLDINGS: Record<string, [string, number, number, string][]> = {
   "0012345678-BRIDS - Stock": [
     ["ASII", 185, 5_200, "Mar 2024"], ["BBCA", 435, 7_600, "Jan 2025"], ["BRMS", 2_750, 410, "Agu 2025"],

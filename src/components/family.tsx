@@ -5,7 +5,7 @@ import type { Relation } from "@/data/types"
 import { findCustomer, isMinor, isStale, PERIODS, profitability, type Period } from "@/lib/family"
 import { maskCif, pct, rp, rpFull } from "@/lib/format"
 
-/** A negative amount gets a real minus sign in front of "Rp". */
+// U+2212 minus, not a hyphen, so a negative amount reads as a real minus before "Rp".
 const signed = (v: number, fmt = rp) => (v < 0 ? `−${fmt(-v)}` : fmt(v))
 import { cn } from "@/lib/cn"
 import { CpsView } from "./CpsView"
@@ -17,7 +17,7 @@ export function SummaryStrip({ family: f }: { family: Family }) {
   const others = f.members.length - 1
   const seg = (s: string) => f.members.filter((m) => m.customer.segment === s).length
   return (
-    // Same row as the KPI strip on the other tabs: stacked on phones, three columns with hairline dividers from 768px.
+    // Matches the KPI strip on the other tabs, so the headline row looks the same everywhere.
     <dl className="grid grid-cols-1 gap-x-8 gap-y-5 md:grid-cols-3">
       <div className="min-w-0">
         <dt className="flex h-6 items-center gap-1 text-sm text-quiet">
@@ -82,13 +82,14 @@ function Node({ m, highlight, onOpen, anchor }: { m: Member; highlight?: boolean
 }
 
 const RELATION_ORDER = ["Pasangan", "Anak", "Orang tua", "Saudara", "Lainnya"] as const
-const CARD_MIN = 200 // px, smallest card that still fits a long name next to its relation chip
-const CARD_MAX = 240 // px, so a small family does not stretch into wide empty cards
+// Card width in px: fits a long name beside its chip, and stops a small family stretching wide.
+const CARD_MIN = 200
+const CARD_MAX = 240
 const GAP = 12
 const ROW_GAP = 20
 const RAIL = 20 // px gutter on the left for the rail that joins wrapped rows
 
-/** Cards per row and card width for the measured width. Rows are balanced, so the last row is never a lone card. */
+// Rows are balanced, so the last row is never a lone card.
 function useLayout(n: number) {
   const ref = useRef<HTMLDivElement>(null)
   const [layout, setLayout] = useState({ perRow: n, card: CARD_MAX })
@@ -112,11 +113,7 @@ function useLayout(n: number) {
   return { ref, ...layout }
 }
 
-/**
- * UBO on top with a stem into the first row's line. Each card hangs from its row's line by a short tick.
- * Wrapped rows join the first through a rail on the left. The block is centred under the UBO.
- * Members are ordered by relation, and each card names its exact role in its chip (max 10 people per KK).
- */
+// A KK holds at most 10 people, which bounds how many card rows the tree can need.
 export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; highlight?: string; onOpen: (i: number) => void }) {
   const anchor = f.members[0]
   const members = f.members
@@ -127,7 +124,7 @@ export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; h
   const rows = Array.from({ length: Math.ceil(members.length / perRow) }, (_, r) => members.slice(r * perRow, (r + 1) * perRow))
   const wrapped = rows.length > 1
   const rail = wrapped ? RAIL : 0
-  const centre = (k: number) => rail + k * (card + GAP) + card / 2 // x of card k inside the block
+  const centre = (k: number) => rail + k * (card + GAP) + card / 2
   const line = "bg-field"
 
   return (
@@ -135,7 +132,7 @@ export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; h
       <div className="w-full max-w-72">
         <Node m={anchor} anchor highlight={highlight === anchor.customer.cif} onOpen={() => onOpen(0)} />
       </div>
-      {/* stem: positioned like the card ticks (left 50%), so the joint has no half-pixel break */}
+      {/* Same left 50% as the card ticks, so the joint has no half-pixel break. */}
       <span className="relative h-5 w-full" aria-hidden>
         <span className={cn("absolute inset-y-0 left-1/2 w-px", line)} />
       </span>
@@ -143,13 +140,11 @@ export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; h
         <ul className="flex flex-col" style={{ gap: ROW_GAP, width: rail + perRow * card + (perRow - 1) * GAP }}>
           {rows.map((row, r) => (
             <li key={r} className="relative flex pt-4" style={{ gap: GAP, paddingLeft: rail }}>
-              {/* row line: from the rail (or the first card) to the last card in the row */}
               <span
                 aria-hidden
                 className={cn("absolute top-0 h-px", line)}
                 style={{ left: wrapped ? 0 : centre(0), width: centre(row.length - 1) - (wrapped ? 0 : centre(0)) }}
               />
-              {/* rail down to the next row's line */}
               {wrapped && r < rows.length - 1 && (
                 <span aria-hidden className={cn("absolute top-0 left-0 w-px", line)} style={{ bottom: -ROW_GAP }} />
               )}
@@ -168,7 +163,7 @@ export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; h
 }
 
 export function MemberTable({ family: f, highlight, onOpen }: { family: Family; highlight?: string; onOpen: (i: number) => void }) {
-  // Total dana is the family total, which counts a joint account once. CIR comes from the totals, not an average of rows.
+  // The family total counts a joint account once, and CIR comes from totals, not a row average.
   const [period, setPeriod] = useState<Period>("YTD")
   const sum = f.members.map((m) => profitability(m.customer, period)).reduce((s, p) => ({ revenue: s.revenue + p.revenue, cost: s.cost + p.cost, cpa: s.cpa + p.cpa }), { revenue: 0, cost: 0, cpa: 0 })
   return (
@@ -298,7 +293,6 @@ export function EmptyFamily({ state }: { state: keyof typeof empty }) {
   )
 }
 
-/** Native dialog drawer with previous and next member. */
 export function MemberDrawer({ family: f, index, onChange }: { family: Family; index: number | null; onChange: (i: number | null) => void }) {
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
@@ -310,7 +304,6 @@ export function MemberDrawer({ family: f, index, onChange }: { family: Family; i
   const m = index !== null ? f.members[index] : undefined
   const n = f.members.length
   return (
-    // One-off width: 56rem, or the whole screen when it is narrower.
     <dialog
       ref={ref}
       onClose={() => onChange(null)}

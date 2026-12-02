@@ -8,8 +8,7 @@ import { PERIODS, pickAnchor, profitability } from "@/lib/family"
 import type { Account } from "./types"
 import { isoIndex, MONTHS, NOW, toIndex } from "./months"
 
-// Data integrity: every rule a banker would check, over every customer, account and holding.
-// A data edit that breaks one of these rules fails the build, so the demo never shows a number that does not add up.
+// A data edit that breaks a banker's rule fails the build, so the demo never shows a wrong number.
 
 const accounts = customers.flatMap((c) => c.accounts)
 const sum = (xs: number[]) => xs.reduce((a, b) => a + b, 0)
@@ -111,7 +110,7 @@ describe("holdings behind every product row", () => {
           expect(b.ytmNow!).toBeGreaterThan(0)
           expect(b.ytmNow!).toBeLessThan(0.15)
         } else {
-          // SBR and ST are bought at issue at par and cannot be sold, so they have no market price.
+          // SBR and ST are not tradable, so they are bought at issue at par and have no market price.
           expect([b.buyPrice, b.marketPrice, b.ytmNow, b.market]).toEqual([100, null, null, b.nominal])
           expect(bought).toBe(issued)
         }
@@ -165,7 +164,6 @@ describe("profitability for every customer and period", () => {
 })
 
 describe("purchase month of every holding", () => {
-  // Every holding says when it was bought, in one "Feb 2026" format, after its account opened and not after today.
   const rows = accounts.filter((a) => a.balanceIDR > 0).flatMap((a) => [
     ...holdingsOf(a).map((h) => ({ a, what: h.fund.name, month: h.buyMonth })),
     ...bondsOf(a).map((b) => ({ a, what: b.bond.series, month: b.buyMonth })),
@@ -183,8 +181,7 @@ describe("purchase month of every holding", () => {
 })
 
 describe("numbers look like a real statement", () => {
-  // People choose round amounts: a fund purchase, a deposit placement, a bond face value.
-  // Markets and interest make the rest uneven: market values, savings and current balances, fees.
+  // People choose round amounts, while markets and interest make everything else uneven.
   const live = accounts.filter((a) => a.balanceIDR > 0)
   it("keeps amounts that a customer chooses round to the juta", () => {
     for (const a of live.filter((a) => a.product.startsWith("RD "))) for (const h of holdingsOf(a)) expect(h.cost % 1e6, h.fund.name).toBe(0)

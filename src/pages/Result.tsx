@@ -30,7 +30,6 @@ function Tabs({ tab, setTab, count }: { tab: Tab; setTab: (t: Tab) => void; coun
   }
   return (
     <div className="no-print border-b border-line">
-    {/* Tabs: one row that scrolls sideways when it does not fit. */}
     <div role="tablist" aria-label="Tampilan nasabah" onKeyDown={onKey} className="relative -mb-px flex gap-1 overflow-x-auto [scrollbar-width:none]">
       {TABS.map((t) => (
         <button
@@ -54,11 +53,7 @@ function Tabs({ tab, setTab, count }: { tab: Tab; setTab: (t: Tab) => void; coun
   )
 }
 
-/**
- * One labeled list with a hairline under each row. Every value line is 28px, the height of the eye button,
- * so masked numbers and plain text rows are equally tall. From 1024px the two lists share rows through subgrid,
- * so the hairlines run straight across both columns.
- */
+// min-h-7 matches the eye button, and subgrid keeps the hairlines straight across both lists.
 function Fields({ title, rows }: { title: string; rows: [string, ReactNode][] }) {
   // ponytail: lg:row-span-6 fits a title plus 5 rows, change it with the row count
   return (
@@ -79,7 +74,6 @@ function Fields({ title, rows }: { title: string; rows: [string, ReactNode][] })
 function Identity({ f }: { f: Family }) {
   const a = f.anchor
   const consent = CONSENT[f.link.consent.status]
-  // Header   Type: stack | < 640px: label above value | 640px+: label beside value | 1024px+: the two lists side by side
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">
@@ -131,7 +125,6 @@ function Identity({ f }: { f: Family }) {
   )
 }
 
-/** For a searched person in the family. A person whose link is not verified yet gets the reason. */
 function Notice({ dari, f }: { dari?: string; f: Family }) {
   const shown = f.members.some((m) => m.customer.cif === dari && m.relation !== "Anchor")
   const searched = dari && dari !== f.anchor.cif && f.link.members.some((m) => m.cif === dari) ? findCustomer(dari) : undefined
@@ -150,7 +143,7 @@ function Notice({ dari, f }: { dari?: string; f: Family }) {
   )
 }
 
-/** Display wording for the consent states. The data keeps the short codes. */
+// Display wording only, the data keeps the short consent codes.
 const CONSENT: Record<Consent, [string, "ok" | "warn" | "danger"]> = {
   Ada: ["Disetujui", "ok"],
   "Belum ada": ["Menunggu persetujuan", "warn"],
@@ -169,7 +162,7 @@ function FamilyBody({ f, dari, open }: { f: Family; dari?: string; open: (i: num
   )
 }
 
-/** FR-57: only with ?dev=1. Never visible in presentation mode. */
+// FR-57: dev only, behind ?dev=1, so it never shows in presentation mode.
 function DevRefresh() {
   const navigate = useNavigate()
   const on = isSimulated()
@@ -191,7 +184,7 @@ export function Result() {
   const [params, setParams] = useSearchParams()
   const [drawer, setDrawer] = useState<number | null>(null)
   const { customers, links } = currentData()
-  // Same rules as the search: unknown or bad data shows the reason, a non-anchor opens the anchor family.
+  // Same rules as the search, so a deep link cannot open what the search would refuse.
   const c = findCustomer(cif, customers)
   const r = c?.kk ? lookup(c.kk, cif, customers) : ({ ok: false, error: c ? "kk-check" : "not-found" } as const)
   if (!r.ok) return <NotFound message={LOOKUP_MESSAGES[r.error]} />
@@ -228,7 +221,7 @@ export function Result() {
   )
 }
 
-/** A deep link that the search would refuse says why, instead of jumping back silently. */
+// A refused deep link says why, instead of jumping back to the search silently.
 function NotFound({ message }: { message: string }) {
   return (
     <Page className="flex flex-col items-start gap-4">

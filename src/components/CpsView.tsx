@@ -13,20 +13,19 @@ import { Bar, CATEGORICAL, Donut, Legend, ModeSwitch } from "./charts"
 
 export const productLabel = (p: Product) => p.replace("RD ", "Reksadana ")
 
-/** Pie slices per product group, colored by the group position so a group keeps its color everywhere. */
+// Colour by group position, so a group keeps its colour for every customer.
 export const groupSlices = (products: Record<Product, number>) =>
   PRODUCT_GROUPS.map((g, i) => ({ key: g, label: g as string, v: PRODUCTS.filter((p) => groupOf(p) === g).reduce((s, p) => s + products[p], 0), color: CATEGORICAL[i] })).filter((s) => s.v > 0)
 
 const unitFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 const couponFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-// Detail tables size each column to its content, never wrap numbers, and align everything left, so a header sits over its values.
+// Detail tables align left, so each header sits over its values.
 const detailHead = "border-b border-line text-left text-quiet"
 
-/** Gain or loss with its sign and colour, and the percentage of the purchase amount under it. */
 function Gain({ value, cost }: { value: number; cost: number }) {
   const g = value - cost
-  // No change has no direction: plain Rp0, no colour and no arrow.
+  // Zero has no direction, so it gets no colour and no arrow.
   if (g === 0) return <span className="num block text-quiet">Rp0</span>
   return (
     <span className={cn("num block", g < 0 ? "text-danger" : "text-ok")}>
@@ -36,7 +35,7 @@ function Gain({ value, cost }: { value: number; cost: number }) {
   )
 }
 
-/** Fund-level holdings behind one reksadana type, at purchase and at the latest NAB. Names and managers are real, figures are illustrative. */
+// Fund names and managers are real, the figures are illustrative.
 function FundDetail({ holdings }: { holdings: Holding[] }) {
   const cost = holdings.reduce((s, h) => s + h.cost, 0)
   const value = holdings.reduce((s, h) => s + h.value, 0)
@@ -87,7 +86,7 @@ function FundDetail({ holdings }: { holdings: Holding[] }) {
 
 const priceFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
 
-/** Bond series behind the Obligasi row, at purchase and at today's price. Columns size to their content and never wrap, so the table scrolls instead of squeezing. Series and coupons are real 2026 SBN ritel, the rest is illustrative. */
+// Series and coupons are real 2026 SBN ritel, the rest is illustrative.
 function BondDetail({ bonds }: { bonds: BondHolding[] }) {
   const sum = (k: "nominal" | "paid" | "market") => bonds.reduce((s, b) => s + b[k], 0)
   const th = "py-2 font-normal whitespace-nowrap"
@@ -150,7 +149,6 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
 
 const idr = new Intl.NumberFormat("id-ID")
 
-/** Stocks behind the BRIDS - Stock row: lots, purchase, market and PNL. */
 function StockDetail({ stocks }: { stocks: StockHolding[] }) {
   const cost = stocks.reduce((s, x) => s + x.cost, 0)
   const value = stocks.reduce((s, x) => s + x.value, 0)
@@ -200,10 +198,8 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
   )
 }
 
-/** A cell that does not apply to this row, for example the NAV of a traditional policy. */
 const NA = () => <span className="text-quiet">–</span>
 
-/** Policies behind the Bancassurance row. A unit link has a NAV and an investment value, a traditional policy a cash value. */
 function PolicyDetail({ policies }: { policies: Policy[] }) {
   const sum = (pick: (p: Policy) => number) => policies.reduce((s, p) => s + pick(p), 0)
   const investment = sum((p) => (p.kind === "Unit link" ? p.investment : 0))
@@ -252,7 +248,6 @@ function PolicyDetail({ policies }: { policies: Policy[] }) {
   )
 }
 
-/** The detail table behind one product row, or nothing for savings, current accounts and deposits. */
 function detailOf(list: Account[]): ReactNode {
   const bonds = list.flatMap(bondsOf)
   if (bonds.length) return <BondDetail bonds={bonds} />
@@ -262,10 +257,8 @@ function detailOf(list: Account[]): ReactNode {
   return policies.length ? <PolicyDetail policies={policies} /> : undefined
 }
 
-/** One row of the composition tree. A row folds open to child rows, or to a detail table with its own columns. */
 type Node = { key: string; label: ReactNode; v: number; children?: Node[]; detail?: ReactNode }
 
-/** Tabungan, Giro, Deposito, then Reksadana (its four types, then the funds), then Obligasi (its series). */
 function tree(products: Record<Product, number>, accounts: Account[]): Node[] {
   const of = (p: Product) => accounts.filter((a) => a.product === p)
   const funds = PRODUCTS.filter((p) => p.startsWith("RD ") && products[p] > 0).map((p) => {
@@ -287,13 +280,10 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
   const [open, setOpen] = useState<Set<string>>(new Set())
   const [active, setActive] = useState<string | null>(null)
   const toggle = (k: string) => setOpen((s) => { const n = new Set(s); if (!n.delete(k)) n.add(k); return n })
-  // One fixed color per product group, so a group keeps its color for every customer. Seven groups fit the eight colors.
+  // Seven product groups fit the eight chart colours, so every group gets its own colour.
   const slices = groupSlices(products)
 
-  // Behaviour: a row that folds toggles with a click or Enter/Space on its button. Each level indents 24px (16px below 28rem),
-  // the chevron width plus its gap, so a child label starts under its parent label. A detail table starts under the label
-  // of its row and takes its width from the container (cqw), so a wide detail scrolls on its own and never stretches this
-  // table. Below 24rem the share moves under the balance.
+  // Indent equals the chevron plus its gap, so a child label starts under its parent label.
   const render = (n: Node, level: number): ReactNode => {
     const isOpen = open.has(n.key)
     const folds = !!(n.children || n.detail)
@@ -332,6 +322,7 @@ function Composition({ products, total, accounts }: { products: Record<Product, 
         {isOpen && n.detail && (
           <tr className="border-b border-line">
             <td colSpan={4} className="pb-3">
+              {/* Width comes from cqw, so a wide detail scrolls on its own and never stretches this table. */}
               <div className="ml-[calc(var(--level)*1rem+1.5rem)] w-[calc(100cqw-var(--level)*1rem-1.5rem)] @md:ml-[calc(var(--level)*1.5rem+1.5rem)] @md:w-[calc(100cqw-var(--level)*1.5rem-1.5rem)]" style={lvl}>
                 <ScrollBox label={`Rincian ${typeof n.label === "string" ? n.label : ""}`}>{n.detail}</ScrollBox>
               </div>

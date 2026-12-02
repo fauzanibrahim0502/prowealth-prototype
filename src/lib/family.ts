@@ -23,9 +23,9 @@ export const cpsSummary = (c: Customer) => {
   return { products: p, total: totalOf(c), dpk, investasi: totalOf(c) - dpk, fbiYtd: c.fbiYtd }
 }
 
-// Illustrative yearly liability spread per funding product: the margin BRI earns on the customer's funds.
+// Illustrative yearly spreads, not real BRI rates. Only funding products earn a spread.
 const SPREAD: Partial<Record<Product, number>> = { Tabungan: 0.02, Giro: 0.025, Deposito: 0.006 }
-// Illustrative unit costs and year-to-date uses of the services BRI gives to a priority customer.
+// Illustrative unit costs and year-to-date uses, not real BRI figures.
 const PERKS = [
   { item: "Golden Bird", unit: 450_000, uses: { Private: 12, Prioritas: 4 } },
   { item: "Airport lounge", unit: 350_000, uses: { Private: 18, Prioritas: 6 } },
@@ -35,13 +35,7 @@ const PERKS = [
 export const PERIODS = ["MTD", "YTD"] as const
 export type Period = (typeof PERIODS)[number]
 
-/**
- * Customer profitability for a period: this month (MTD) or this year (YTD).
- * Revenue = fee based income + liability spread. Cost = services BRI gives the customer.
- * CPA (customer profitability analysis) = revenue − cost. CIR = (revenue − CPA) / revenue, which is cost / revenue.
- *
- * The data holds year-to-date figures only, so each figure is a monthly rate times the months in the period.
- */
+// The data stores YTD figures only, so MTD and YTD both scale a monthly rate by months.
 export function profitability(c: Customer, period: Period = "YTD", today = TODAY) {
   const ytdMonths = new Date(today).getMonth() + 1
   const months = period === "MTD" ? 1 : ytdMonths
@@ -49,15 +43,17 @@ export function profitability(c: Customer, period: Period = "YTD", today = TODAY
   const fbi = Math.round(c.fbiYtd * scale)
   const spread = Math.round((c.accounts.reduce((s, a) => s + a.balanceIDR * (SPREAD[a.product] ?? 0), 0) * months) / 12)
   const revenue = fbi + spread
-  // Only an active customer uses services. Dormant, closed and deceased customers cost nothing. Uses vary a little per customer, from the CIF.
+  // Only an active customer uses services, so dormant, closed and deceased ones cost nothing.
   const served = c.status === "Aktif"
   const costs = PERKS.flatMap((p) => {
     const base = c.segment === "Non LNP" || !served ? 0 : p.uses[c.segment]
+    // Vary uses a little by CIF so illustrative costs differ between customers.
     const uses = Math.round((base && Math.max(1, base + (Number(c.cif.slice(-2)) % 5) - 2)) * scale)
     return uses ? [{ item: p.item, uses, amount: uses * p.unit }] : []
   })
   const cost = costs.reduce((s, x) => s + x.amount, 0)
   const cpa = revenue - cost
+  // CIR uses the PRD formula (revenue - CPA) / revenue, which equals cost / revenue.
   return { fbi, spread, revenue, costs, cost, cpa, cir: revenue ? (revenue - cpa) / revenue : null }
 }
 
@@ -70,7 +66,7 @@ export function isMinor(c: Customer, today = TODAY) {
 export const isStale = (c: Customer, today = TODAY) =>
   (new Date(today).getTime() - new Date(c.cpsAsOf).getTime()) / DAY > STALE_DAYS
 
-/** D-03: largest total funds among Private customers, then earlier account open date, then lower CIF. */
+// D-03: the Private customer with the most funds is the UBO. Ties go to the older account, then CIF.
 export function pickAnchor(inKK: Customer[]): Customer | undefined {
   return inKK
     .filter((c) => c.segment === "Private")
@@ -101,12 +97,10 @@ export function lookup(kk: string, cif: string, customers = allCustomers): Looku
 export interface Member {
   customer: Customer
   relation: Relation | "Anchor"
-  /** Specific label shown to the PB: UBO, Suami, Istri, Putra, Putri, Ayah, Ibu, Kakak, Adik, or a named relation. */
   label: string
   total: number
 }
 
-/** Turns the verified relation group into the specific family role, using gender and age against the UBO. */
 export function relationName(relation: Relation, c: Customer, ubo: Customer, detail?: string): string {
   const g = c.gender
   switch (relation) {
@@ -124,11 +118,11 @@ export interface Family {
   kk: string
   link: FamilyLink
   anchor: Customer
-  /** Anchor first, then verified members. Empty-state families hold only the anchor. */
+  /** Anchor first. A family in an empty state holds only the anchor. */
   members: Member[]
   pendingCount: number
   state: FamilyState
-  /** Joint accounts held by two or more shown members, counted once in the total. */
+  /** Joint accounts shared by shown members, so the family total counts each one once. */
   jointDuplicates: { account: Account; owners: string[]; duplicateIDR: number }[]
   products: Record<Product, number>
   total: number
@@ -152,7 +146,7 @@ export function buildFamily(anchorCif: string, customers = allCustomers, links =
   if (state === "ok") {
     for (const m of verified) {
       const c = customers.find((x) => x.cif === m.cif)
-      // D-01: only the anchor's KK. A member who moved KK is no longer shown.
+      // D-01: only the anchor's KK counts, so a member who moved to another KK drops out.
       if (c && c.kk === anchor.kk) members.push({ customer: c, relation: m.relation, label: relationName(m.relation, c, anchor, m.detail), total: totalOf(c) })
     }
   }
@@ -180,10 +174,9 @@ export function buildFamily(anchorCif: string, customers = allCustomers, links =
   }
 }
 
-/** Investment products only. Funding products (Tabungan, Giro, Deposito) are not offered here. */
+// Funding products (Tabungan, Giro, Deposito) are not cross-sell offers.
 export const INVESTMENT_PRODUCTS = PRODUCTS.filter((p) => p.startsWith("RD ") || p === "Obligasi")
 
-/** FR-45: investment products each member does not hold yet. Deceased and closed members get no offers. */
 export function offers(f: Family) {
   return f.members
     .filter((m) => m.customer.status !== "Meninggal" && m.customer.status !== "Rekening ditutup")
@@ -196,10 +189,7 @@ export function offers(f: Family) {
 
 export const findCustomer = (cif: string, customers = allCustomers) => customers.find((c) => c.cif === cif)
 
-/**
- * FR-57 / AC-25, dev only: a Family Link refresh where Wati's new deposito makes her the largest Private in KK F.
- * The anchor is recomputed (D-15), and consent stays with the old anchor, so the family shows empty state C (EC-10).
- */
+// FR-57 / AC-25, dev only: Wati becomes anchor, and consent stays with the old anchor (EC-10).
 export function simulateRefresh(customers = allCustomers, links = allLinks) {
   const WATI = "0023456702"
   const next = customers.map((c) =>
