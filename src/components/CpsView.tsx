@@ -40,27 +40,14 @@ function Gain({ value, cost }: { value: number; cost: number }) {
   )
 }
 
-/** A column group label with a hairline under it, inset so neighbouring groups stay apart. */
-const Group = ({ span, children }: { span: number; children: ReactNode }) => (
-  <th colSpan={span} className="px-2 pt-1 font-normal">
-    <span className="block border-b border-line pb-1 text-center text-xs font-semibold tracking-wider text-quiet uppercase">{children}</span>
-  </th>
-)
-
-/** Fund-level holdings behind one reksadana type, at purchase and now. Names and managers are real, figures are illustrative. */
-function FundDetail({ holdings, asOf }: { holdings: Holding[]; asOf: string }) {
+/** Fund-level holdings behind one reksadana type, at purchase and at the latest NAB. Names and managers are real, figures are illustrative. */
+function FundDetail({ holdings }: { holdings: Holding[] }) {
   const cost = holdings.reduce((s, h) => s + h.cost, 0)
   const value = holdings.reduce((s, h) => s + h.value, 0)
   return (
     <table className="w-full min-w-4xl table-fixed text-sm">
       <Cols widths={[22, 11, 10, 15, 10, 15, 17]} />
       <thead>
-        <tr>
-          <th colSpan={2} />
-          <Group span={2}>Posisi beli</Group>
-          <Group span={2}>Posisi terkini · {date(asOf)}</Group>
-          <th />
-        </tr>
         <tr className={detailHead}>
           <th className="py-2 font-normal">Reksa dana</th>
           <th className="py-2 text-right font-normal">Unit</th>
@@ -213,11 +200,11 @@ function detailOf(list: Account[]): ReactNode {
 type Node = { key: string; label: ReactNode; v: number; children?: Node[]; detail?: ReactNode }
 
 /** Tabungan, Giro, Deposito, then Reksadana (its four types, then the funds), then Obligasi (its series). */
-function tree(products: Record<Product, number>, accounts: Account[], asOf: string): Node[] {
+function tree(products: Record<Product, number>, accounts: Account[]): Node[] {
   const of = (p: Product) => accounts.filter((a) => a.product === p)
   const funds = PRODUCTS.filter((p) => p.startsWith("RD ") && products[p] > 0).map((p) => {
     const holdings = of(p).flatMap(holdingsOf)
-    return { key: p, label: p.replace("RD ", ""), v: products[p], detail: holdings.length ? <FundDetail holdings={holdings} asOf={asOf} /> : undefined }
+    return { key: p, label: p.replace("RD ", ""), v: products[p], detail: holdings.length ? <FundDetail holdings={holdings} /> : undefined }
   })
   const nodes: Node[] = []
   for (const p of PRODUCTS) {
@@ -229,7 +216,7 @@ function tree(products: Record<Product, number>, accounts: Account[], asOf: stri
   return nodes
 }
 
-function Composition({ products, total, accounts, asOf }: { products: Record<Product, number>; total: number; accounts: Account[]; asOf: string }) {
+function Composition({ products, total, accounts }: { products: Record<Product, number>; total: number; accounts: Account[] }) {
   const [mode, setMode] = useState<"bar" | "pie">("bar")
   const [open, setOpen] = useState<Set<string>>(new Set())
   const [active, setActive] = useState<string | null>(null)
@@ -312,7 +299,7 @@ function Composition({ products, total, accounts, asOf }: { products: Record<Pro
               </th>
             </tr>
           </thead>
-          <tbody>{tree(products, accounts, asOf).map((n) => render(n, 0))}</tbody>
+          <tbody>{tree(products, accounts).map((n) => render(n, 0))}</tbody>
         </table>
       ) : (
         <div className="flex flex-col items-center gap-6 py-2 @md:flex-row">
@@ -365,7 +352,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
       />
 
       <div className="grid gap-10 @5xl:grid-cols-2">
-        <Composition products={s.products} total={s.total} accounts={c.accounts} asOf={c.cpsAsOf} />
+        <Composition products={s.products} total={s.total} accounts={c.accounts} />
 
         <section className="flex min-w-0 flex-col gap-3">
           <h3 className="heading-3 flex min-h-10 items-center gap-1">
