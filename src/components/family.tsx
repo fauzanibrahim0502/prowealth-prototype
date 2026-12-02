@@ -167,30 +167,18 @@ export function FamilyTree({ family: f, highlight, onOpen }: { family: Family; h
   )
 }
 
-/** One member's profitability as a short statement: revenue lines, cost lines, then CPA and CIR. */
-function ProfitCard({ p }: { p: ReturnType<typeof profitability> }) {
-  const line = (label: string, v: string, sub?: boolean) => (
-    <div className={cn("flex justify-between gap-4", sub && "pl-3 text-quiet")}>
+/** The parts of one figure, then its total under a hairline. */
+function Breakdown({ parts, total }: { parts: [string, number][]; total: number }) {
+  const line = (label: string, v: number) => (
+    <div className="flex justify-between gap-4">
       <span>{label}</span>
-      <span className="num whitespace-nowrap">{v}</span>
+      <span className="num whitespace-nowrap">{rpFull(v)}</span>
     </div>
   )
   return (
-    <div className="flex flex-col gap-3">
-      <div className="flex flex-col gap-1">
-        {line("Revenue", rpFull(p.revenue))}
-        {line("FBI", rpFull(p.fbi), true)}
-        {line("Liability spread", rpFull(p.spread), true)}
-      </div>
-      <div className="flex flex-col gap-1">
-        {line("Cost", p.cost ? `−${rpFull(p.cost)}` : "–")}
-        {p.costs.map((x) => <Fragment key={x.item}>{line(`${x.item} (${x.uses}×)`, rpFull(x.amount), true)}</Fragment>)}
-      </div>
-      <div className="flex flex-col gap-1 border-t border-line pt-3 font-semibold">
-        {line("CPA", signed(p.cpa, rpFull))}
-        {line("CIR", p.cir === null ? "–" : pct(p.cir))}
-      </div>
-      <p className="text-xs text-quiet">Liability spread dan cost merupakan angka ilustratif.</p>
+    <div className="flex flex-col gap-1">
+      {parts.map(([label, v]) => <Fragment key={label}>{line(label, v)}</Fragment>)}
+      <div className="mt-2 border-t border-line pt-2 font-semibold">{line("Total", total)}</div>
     </div>
   )
 }
@@ -259,10 +247,18 @@ export function MemberTable({ family: f, highlight, onOpen }: { family: Family; 
               <td className="hidden py-3 text-quiet 2xl:table-cell">{c.pb}</td>
               <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={rp(m.total)} full={rpFull(m.total)} /></td>
               <td className="py-3 text-right whitespace-nowrap">
-                <DetailPopover title={`Profitabilitas YTD · ${c.name}`} label={`Rincian profitabilitas ${c.name}, revenue ${rpFull(p.revenue)}`} value={rp(p.revenue)}><ProfitCard p={p} /></DetailPopover>
+                <DetailPopover title="Revenue YTD" label={`Rincian revenue ${c.name}, ${rpFull(p.revenue)}`} value={rp(p.revenue)}>
+                  <Breakdown parts={[["FBI", p.fbi], ["Liability spread", p.spread]]} total={p.revenue} />
+                </DetailPopover>
               </td>
               <td className="py-3 text-right whitespace-nowrap">
-                {p.cost ? <DetailPopover title={`Profitabilitas YTD · ${c.name}`} label={`Rincian profitabilitas ${c.name}, cost ${rpFull(p.cost)}`} value={rp(p.cost)}><ProfitCard p={p} /></DetailPopover> : <span className="text-quiet">–</span>}
+                {p.cost ? (
+                  <DetailPopover title="Cost YTD" label={`Rincian cost ${c.name}, ${rpFull(p.cost)}`} value={rp(p.cost)}>
+                    <Breakdown parts={p.costs.map((x) => [`${x.item} (${x.uses}×)`, x.amount])} total={p.cost} />
+                  </DetailPopover>
+                ) : (
+                  <span className="text-quiet">–</span>
+                )}
               </td>
               <td className="py-3 text-right font-semibold whitespace-nowrap"><Money value={signed(p.cpa)} full={signed(p.cpa, rpFull)} /></td>
               <td className="num py-3 text-right">{p.cir === null ? <span className="text-quiet">–</span> : pct(p.cir)}</td>
