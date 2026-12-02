@@ -89,7 +89,6 @@ function FundDetail({ holdings }: { holdings: Holding[] }) {
 }
 
 const priceFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
-const priceTag = (p: number) => (p === 100 ? "Par" : p > 100 ? "Premium" : "Diskon")
 
 /** Bond series behind the Obligasi row, at purchase and at today's price. Columns size to their content and never wrap, so the table scrolls instead of squeezing. Series and coupons are real 2026 SBN ritel, the rest is illustrative. */
 function BondDetail({ bonds }: { bonds: BondHolding[] }) {
@@ -125,12 +124,7 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
             <td className="num py-2 text-right">{couponFmt.format(b.bond.coupon * 100)}%</td>
             <td className="num py-2 text-right whitespace-nowrap">{b.bond.maturity}</td>
             <td className="num py-2 text-right whitespace-nowrap">{b.buyMonth}</td>
-            <td className="py-2 text-right">
-              <span className="inline-flex items-center gap-2">
-                <Chip tone="slate">{priceTag(b.buyPrice)}</Chip>
-                <span className="num">{priceFmt.format(b.buyPrice)}</span>
-              </span>
-            </td>
+            <td className="num py-2 text-right">{priceFmt.format(b.buyPrice)}</td>
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(b.nominal)}</td>
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(b.paid)}</td>
             <td className="num py-2 text-right">{couponFmt.format(b.ytmBuy * 100)}%</td>
