@@ -52,7 +52,7 @@ function FundDetail({ holdings }: { holdings: Holding[] }) {
           <th className="py-2 font-normal">Reksa dana</th>
           <th className="py-2 text-right font-normal">Unit</th>
           <th className="py-2 text-right font-normal whitespace-nowrap">NAB/unit beli</th>
-          <th className="py-2 text-right font-normal">Nominal beli</th>
+          <th className="py-2 text-right font-normal">Nominal</th>
           <th className="py-2 text-right font-normal whitespace-nowrap">NAB/unit terkini</th>
           <th className="py-2 text-right font-normal">Nilai pasar</th>
           <th className="py-2 text-right font-normal whitespace-nowrap">PNL</th>
@@ -165,7 +165,7 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
           <th className="py-2 font-normal">Kode · nama produk</th>
           <th className={th}>Lot</th>
           <th className={th}>Avg harga beli</th>
-          <th className={th}>Nominal beli</th>
+          <th className={th}>Nominal</th>
           <th className={th}>Harga market</th>
           <th className={th}>Nilai pasar</th>
           <th className={th}>PNL</th>
