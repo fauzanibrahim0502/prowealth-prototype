@@ -129,6 +129,17 @@ describe("mutual fund drilldown", () => {
 })
 
 describe("bond drilldown", () => {
+  it("prices Otiv's bonds like the reference", () => {
+    const [ori, sr] = bondsOf(findCustomer("0012345678")!.accounts.find((a) => a.product === "Obligasi")!)
+    expect([ori.bond.series, ori.paid, ori.market]).toEqual(["ORI029T3", 3_500_000_000, 3_542_000_000])
+    expect([sr.bond.series, sr.paid, sr.market]).toEqual(["SR024T5", 2_271_250_000, 2_308_050_000])
+    expect(sr.ytmBuy).toBeCloseTo(0.062, 3)
+  })
+  it("non-tradeable series stay at par", () => {
+    const all = customers.flatMap((c) => c.accounts).flatMap(bondsOf).filter((b) => !b.bond.tradable)
+    expect(all.length).toBeGreaterThan(0)
+    expect(all.every((b) => b.buyPrice === 100 && b.marketPrice === 100 && b.paid === b.nominal)).toBe(true)
+  })
   it("bond series add up to every obligasi balance in whole juta", () => {
     for (const c of customers)
       for (const a of c.accounts.filter((a) => a.product === "Obligasi" && a.balanceIDR > 0)) {

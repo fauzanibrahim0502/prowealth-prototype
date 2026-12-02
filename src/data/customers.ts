@@ -94,7 +94,7 @@ const familyA: Customer[] = [
   customer({
     cif: "0012345681", name: "Ratna", gender: "P", segment: "Prioritas", kk: KK_A, birthDate: "1950-11-30", fbiYtd: 3.2 * JT,
     pb: "Dian Pratiwi", accountOpenDate: "1998-05-14",
-    accounts: accounts("0012345681", { Tabungan: 0.9, Deposito: 0.7, Obligasi: 0.2, "BRIDS - Stock": 0.3 }, "1998-05-14"),
+    accounts: accounts("0012345681", { Tabungan: 0.9, Deposito: 0.705, Obligasi: 0.2, "BRIDS - Stock": 0.295 }, "1998-05-14"),
   }),
 ]
 

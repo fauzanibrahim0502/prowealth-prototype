@@ -88,22 +88,35 @@ function FundDetail({ holdings }: { holdings: Holding[] }) {
   )
 }
 
-/** Bond series behind the Obligasi row. Series and coupons are real 2026 SBN ritel, holdings are illustrative. */
+const priceFmt = new Intl.NumberFormat("id-ID", { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+const priceTag = (p: number) => (p === 100 ? "Par" : p > 100 ? "Premium" : "Diskon")
+
+/** Bond series behind the Obligasi row, at purchase and at today's price. Series and coupons are real 2026 SBN ritel, the rest is illustrative. */
 function BondDetail({ bonds }: { bonds: BondHolding[] }) {
+  const sum = (k: "nominal" | "paid" | "market") => bonds.reduce((s, b) => s + b[k], 0)
+  const th = "py-2 text-right font-normal whitespace-nowrap"
   return (
-    <table className="w-full min-w-lg table-fixed text-sm">
-      <Cols widths={[46, 16, 18, 20]} />
+    <table className="w-full min-w-6xl table-fixed text-sm">
+      <Cols widths={[12, 5, 8, 7, 7, 11, 11, 5, 6, 11, 6, 11]} />
       <thead>
         <tr className={detailHead}>
           <th className="py-2 font-normal">Seri</th>
-          <th className="py-2 text-right font-normal">Kupon</th>
-          <th className="py-2 text-right font-normal whitespace-nowrap">Jatuh tempo</th>
-          <th className="py-2 text-right font-normal">Nominal</th>
+          <th className={th}>Kupon</th>
+          <th className={th}>Jatuh tempo</th>
+          <th className={th}>Bulan beli</th>
+          <th className={th}>Harga beli</th>
+          <th className={th}>Face value</th>
+          <th className={th}>Nominal dibayar</th>
+          <th className={th}>YTM beli</th>
+          <th className={th}>Harga pasar</th>
+          <th className={th}>Market value</th>
+          <th className={th}>YTM kini</th>
+          <th className={th}>PNL</th>
         </tr>
       </thead>
       <tbody>
         {bonds.map((b) => (
-          <tr key={b.bond.series} className="border-b border-line last:border-0">
+          <tr key={b.bond.series} className="border-b border-line">
             <td className="py-2">
               <span className="flex flex-wrap items-center gap-2">
                 {b.bond.series}
@@ -112,43 +125,90 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
             </td>
             <td className="num py-2 text-right">{couponFmt.format(b.bond.coupon * 100)}%</td>
             <td className="num py-2 text-right whitespace-nowrap">{b.bond.maturity}</td>
-            <td className="py-2 text-right whitespace-nowrap"><Money value={rp(b.nominal)} full={rpFull(b.nominal)} /></td>
+            <td className="num py-2 text-right whitespace-nowrap">{b.buyMonth}</td>
+            <td className="py-2 text-right">
+              <span className="num block">{priceFmt.format(b.buyPrice)}</span>
+              <Chip tone="slate" className="mt-1">{priceTag(b.buyPrice)}</Chip>
+            </td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpFull(b.nominal)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpFull(b.paid)}</td>
+            <td className="num py-2 text-right">{couponFmt.format(b.ytmBuy * 100)}%</td>
+            <td className="num py-2 text-right">{priceFmt.format(b.marketPrice)}</td>
+            <td className="num py-2 text-right font-semibold whitespace-nowrap">{rpFull(b.market)}</td>
+            <td className="num py-2 text-right">{couponFmt.format(b.ytmNow * 100)}%</td>
+            <td className="py-2 text-right whitespace-nowrap"><Gain value={b.market} cost={b.paid} /></td>
           </tr>
         ))}
       </tbody>
+      <tfoot>
+        <tr className="font-semibold">
+          <td className="py-2">Total</td>
+          <td colSpan={4} />
+          <td className="num py-2 text-right whitespace-nowrap">{rpFull(sum("nominal"))}</td>
+          <td className="num py-2 text-right whitespace-nowrap">{rpFull(sum("paid"))}</td>
+          <td colSpan={2} />
+          <td className="num py-2 text-right whitespace-nowrap">{rpFull(sum("market"))}</td>
+          <td />
+          <td className="py-2 text-right whitespace-nowrap"><Gain value={sum("market")} cost={sum("paid")} /></td>
+        </tr>
+      </tfoot>
     </table>
   )
 }
 
 const idr = new Intl.NumberFormat("id-ID")
-/** Full rupiah as ProWealth writes it in these tables: "Rp 626.166.667". */
-const rpExact = (v: number) => `Rp ${idr.format(v)}`
 
-/** Stocks behind the BRIDS - Stock row, with the columns of the ProWealth "BRIDS - Stock" table. */
+/** Stocks behind the BRIDS - Stock row: lots, purchase, market, PNL and the weight of each stock. */
 function StockDetail({ stocks }: { stocks: StockHolding[] }) {
+  const cost = stocks.reduce((s, x) => s + x.cost, 0)
+  const value = stocks.reduce((s, x) => s + x.value, 0)
+  const th = "py-2 text-right font-normal whitespace-nowrap"
   return (
-    <table className="w-full min-w-2xl table-fixed text-sm">
-      <Cols widths={[15, 39, 12, 15, 19]} />
+    <table className="w-full min-w-4xl table-fixed text-sm">
+      <Cols widths={[24, 10, 10, 13, 10, 13, 13, 7]} />
       <thead>
         <tr className={detailHead}>
-          <th className="py-2 font-normal whitespace-nowrap">Kode produk</th>
-          <th className="py-2 font-normal">Nama produk</th>
-          <th className="py-2 font-normal whitespace-nowrap">Mata uang</th>
-          <th className="py-2 text-right font-normal whitespace-nowrap">Harga market</th>
-          <th className="py-2 text-right font-normal whitespace-nowrap">Nilai pasar</th>
+          <th className="py-2 font-normal">Kode · nama produk</th>
+          <th className={th}>Lot</th>
+          <th className={th}>Avg harga beli</th>
+          <th className={th}>Nominal beli</th>
+          <th className={th}>Harga market</th>
+          <th className={th}>Nilai pasar</th>
+          <th className={th}>PNL</th>
+          <th className={th}>Bobot</th>
         </tr>
       </thead>
       <tbody>
         {stocks.map((s) => (
-          <tr key={s.stock.code} className="border-b border-line last:border-0">
-            <td className="py-2">{s.stock.code}</td>
-            <td className="py-2">{s.stock.name}</td>
-            <td className="py-2">IDR</td>
-            <td className="num py-2 text-right whitespace-nowrap">{rpExact(s.stock.price)}</td>
-            <td className="num py-2 text-right whitespace-nowrap">{rpExact(s.value)}</td>
+          <tr key={s.stock.code} className="border-b border-line">
+            <td className="py-2">
+              <span className="block font-semibold">{s.stock.code}</span>
+              <span className="block text-xs text-quiet">{s.stock.name}</span>
+            </td>
+            <td className="py-2 text-right">
+              <span className="num block">{idr.format(s.lots)}</span>
+              <span className="num block text-xs text-quiet">{idr.format(s.shares)} lbr</span>
+            </td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpFull(s.avgPrice)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpFull(s.cost)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpFull(s.stock.price)}</td>
+            <td className="num py-2 text-right font-semibold whitespace-nowrap">{rpFull(s.value)}</td>
+            <td className="py-2 text-right whitespace-nowrap"><Gain value={s.value} cost={s.cost} /></td>
+            <td className="num py-2 text-right">{pct(s.value / value)}</td>
           </tr>
         ))}
       </tbody>
+      <tfoot>
+        <tr className="font-semibold">
+          <td className="py-2">Total</td>
+          <td colSpan={2} />
+          <td className="num py-2 text-right whitespace-nowrap">{rpFull(cost)}</td>
+          <td />
+          <td className="num py-2 text-right whitespace-nowrap">{rpFull(value)}</td>
+          <td className="py-2 text-right whitespace-nowrap"><Gain value={value} cost={cost} /></td>
+          <td className="num py-2 text-right">{pct(1)}</td>
+        </tr>
+      </tfoot>
     </table>
   )
 }
@@ -176,9 +236,9 @@ function PolicyDetail({ policies }: { policies: Policy[] }) {
             <td className="py-2">{p.product}</td>
             <td className="py-2">IDR</td>
             <td className="num py-2 text-right">{idr.format(p.nav)}</td>
-            <td className="num py-2 text-right whitespace-nowrap">{rpExact(p.investment)}</td>
-            <td className="num py-2 text-right whitespace-nowrap">{rpExact(p.cashValue)}</td>
-            <td className="num py-2 text-right whitespace-nowrap">{rpExact(p.investment + p.cashValue)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpFull(p.investment)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpFull(p.cashValue)}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{rpFull(p.investment + p.cashValue)}</td>
           </tr>
         ))}
       </tbody>
@@ -351,7 +411,7 @@ export function CpsView({ customer: c, compact }: { customer: Customer; compact?
         ]}
       />
 
-      <div className="grid gap-10 @5xl:grid-cols-2">
+      <div className="grid gap-10">
         <Composition products={s.products} total={s.total} accounts={c.accounts} />
 
         <section className="flex min-w-0 flex-col gap-3">
