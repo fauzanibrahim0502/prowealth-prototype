@@ -153,7 +153,7 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
 
 const idr = new Intl.NumberFormat("id-ID")
 
-/** Stocks behind the BRIDS - Stock row: lots, purchase, market, PNL and the weight of each stock. */
+/** Stocks behind the BRIDS - Stock row: lots, purchase, market and PNL. */
 function StockDetail({ stocks }: { stocks: StockHolding[] }) {
   const cost = stocks.reduce((s, x) => s + x.cost, 0)
   const value = stocks.reduce((s, x) => s + x.value, 0)
@@ -169,7 +169,6 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
           <th className={th}>Harga market</th>
           <th className={th}>Nilai pasar</th>
           <th className={th}>PNL</th>
-          <th className={th}>Bobot</th>
         </tr>
       </thead>
       <tbody>
@@ -185,7 +184,6 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(s.stock.price)}</td>
             <td className="num py-2 text-right font-semibold whitespace-nowrap">{rpFull(s.value)}</td>
             <td className="py-2 text-right whitespace-nowrap"><Gain value={s.value} cost={s.cost} /></td>
-            <td className="num py-2 text-right">{pct(s.value / value)}</td>
           </tr>
         ))}
       </tbody>
@@ -197,7 +195,6 @@ function StockDetail({ stocks }: { stocks: StockHolding[] }) {
           <td />
           <td className="num py-2 text-right whitespace-nowrap">{rpFull(value)}</td>
           <td className="py-2 text-right whitespace-nowrap"><Gain value={value} cost={cost} /></td>
-          <td className="num py-2 text-right">{pct(1)}</td>
         </tr>
       </tfoot>
     </table>
