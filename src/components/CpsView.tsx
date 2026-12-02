@@ -100,8 +100,8 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
         <tr className={detailHead}>
           <th className="py-2 font-normal">Seri</th>
           <th className={th}>Kupon</th>
-          <th className={th}>Jatuh tempo</th>
           <th className={th}>Bulan beli</th>
+          <th className={th}>Jatuh tempo</th>
           <th className={th}>Harga beli</th>
           <th className={th}>Face value</th>
           <th className={th}>Nominal</th>
@@ -122,8 +122,8 @@ function BondDetail({ bonds }: { bonds: BondHolding[] }) {
               </span>
             </td>
             <td className="num py-2 text-right">{couponFmt.format(b.bond.coupon * 100)}%</td>
-            <td className="num py-2 text-right whitespace-nowrap">{b.bond.maturity}</td>
             <td className="num py-2 text-right whitespace-nowrap">{b.buyMonth}</td>
+            <td className="num py-2 text-right whitespace-nowrap">{b.bond.maturity}</td>
             <td className="num py-2 text-right">{priceFmt.format(b.buyPrice)}</td>
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(b.nominal)}</td>
             <td className="num py-2 text-right whitespace-nowrap">{rpFull(b.paid)}</td>
