@@ -1,4 +1,4 @@
-import { Fragment, useState, type KeyboardEvent, type ReactNode } from "react"
+import { useState, type KeyboardEvent, type ReactNode } from "react"
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from "react-router"
 import { ArrowLeft, Check, Info } from "lucide-react"
 import { buildFamily, findCustomer, isStale, lookup, LOOKUP_MESSAGES, type Family } from "@/lib/family"
@@ -54,12 +54,35 @@ function Tabs({ tab, setTab, count }: { tab: Tab; setTab: (t: Tab) => void; coun
   )
 }
 
+/**
+ * One labeled list with a hairline under each row. Every value line is 28px, the height of the eye button,
+ * so masked numbers and plain text rows are equally tall. From 1024px the two lists share rows through subgrid,
+ * so the hairlines run straight across both columns.
+ */
+function Fields({ title, rows }: { title: string; rows: [string, ReactNode][] }) {
+  // ponytail: lg:row-span-6 fits a title plus 5 rows, change it with the row count
+  return (
+    <section className="min-w-0 lg:row-span-6 lg:grid lg:grid-rows-subgrid">
+      <h3 className="border-b border-line pb-2 text-xs font-semibold tracking-wider text-quiet uppercase">{title}</h3>
+      <dl className="text-sm lg:contents">
+        {rows.map(([k, v]) => (
+          <div key={k} className="grid gap-1 border-b border-line py-2 sm:grid-cols-[9rem_1fr] sm:items-baseline sm:gap-4">
+            <dt className="text-quiet">{k}</dt>
+            <dd className="flex min-h-7 min-w-0 items-center text-text">{v || "–"}</dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  )
+}
+
 function Identity({ f }: { f: Family }) {
   const a = f.anchor
-  // Header   Type: reflow  | < 768px: name block, then dates below | 768px+: dates on the right
+  const consent = CONSENT[f.link.consent.status]
+  // Header   Type: stack | < 640px: label above value | 640px+: label beside value | 1024px+: the two lists side by side
   return (
-    <div className="flex flex-col gap-4 md:flex-row md:items-center md:gap-6">
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
+    <div className="flex flex-col gap-6">
+      <div className="flex flex-col gap-2">
         <div className="-ml-2 flex items-center gap-1">
           <Link
             to="/family-customer-view"
@@ -81,28 +104,28 @@ function Identity({ f }: { f: Family }) {
           {f.state === "ok" && <Chip tone="ok"><Check className="size-3" aria-hidden /> Terverifikasi</Chip>}
           {isStale(a) && <Chip tone="warn">Data belum diperbarui</Chip>}
         </div>
-        <dl className="mt-1 grid grid-cols-[6.5rem_1fr] items-baseline gap-x-4 gap-y-1.5 text-sm">
-          {([
+      </div>
+      <div className="grid gap-x-12 gap-y-6 lg:grid-cols-2 lg:grid-rows-[repeat(6,auto)] lg:gap-y-0">
+        <Fields
+          title="Data nasabah"
+          rows={[
             ["CIF", <Peek masked={maskCif(a.cif)} full={a.cif} label="CIF" />],
             ["NIK", <Peek masked={maskKK(a.nik)} full={a.nik} label="NIK" />],
             ["No. KK", <Peek masked={maskKK(f.kk)} full={f.kk} label="Nomor KK" />],
             ["No. telepon", <Peek masked={maskPhone(a.phone)} full={phone(a.phone)} label="Nomor telepon" />],
             ["Alamat KTP", a.address],
-            ["PB", a.pb],
+          ]}
+        />
+        <Fields
+          title="Hubungan perbankan"
+          rows={[
+            ["Private Banker", a.pb],
             ["Cabang", a.branch],
-          ] as [string, ReactNode][])
-          .map(([k, v]) => (
-            <Fragment key={k}>
-              <dt className="text-quiet">{k}</dt>
-              <dd className="min-w-0 max-w-md text-text">{v}</dd>
-            </Fragment>
-          ))}
-        </dl>
-      </div>
-      <div className="flex flex-col gap-1 text-sm text-quiet md:text-right">
-        <span>Data CPS per <span className="font-semibold text-text">{date(a.cpsAsOf)}</span></span>
-        <span>Hubungan keluarga diperbarui <span className="font-semibold text-text">{date(f.link.refreshedAt)}</span></span>
-        <span>Persetujuan nasabah: <Chip tone={CONSENT[f.link.consent.status][1]}>{CONSENT[f.link.consent.status][0]}</Chip></span>
+            ["Posisi data CPS", <span className="num">{date(a.cpsAsOf)}</span>],
+            ["Data keluarga", <span className="num">Diperbarui {date(f.link.refreshedAt)}</span>],
+            ["Persetujuan", <Chip tone={consent[1]}>{consent[0]}</Chip>],
+          ]}
+        />
       </div>
     </div>
   )
