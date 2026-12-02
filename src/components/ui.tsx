@@ -1,6 +1,6 @@
 import type { ComponentProps, ReactNode } from "react"
-import { createContext, Fragment, useCallback, useContext, useId, useLayoutEffect, useRef, useState } from "react"
-import { Eye, EyeOff, Info } from "lucide-react"
+import { createContext, useCallback, useContext, useEffect, useId, useLayoutEffect, useRef, useState } from "react"
+import { Eye, EyeOff, Info, X } from "lucide-react"
 import { cn } from "@/lib/cn"
 import type { CustomerStatus, Segment } from "@/data/types"
 
@@ -75,13 +75,15 @@ export function Button({
  * It flips to the other side of the anchor when there is no room, and closes on scroll.
  */
 function Floating({
-  anchor, open, onClose, id, prefer = "below", className, children,
+  anchor, open, onClose, id, prefer = "below", card, className, children,
 }: {
   anchor: React.RefObject<HTMLElement | null>
   open: boolean
   onClose: () => void
   id: string
   prefer?: "above" | "below"
+  /** A clickable card instead of a dark tooltip. */
+  card?: boolean
   className?: string
   children: ReactNode
 }) {
@@ -113,9 +115,14 @@ function Floating({
     <span
       ref={ref}
       id={id}
-      role="tooltip"
+      role={card ? "dialog" : "tooltip"}
       popover="manual"
-      className={cn("pointer-events-none fixed inset-auto m-0 rounded-md bg-text text-card shadow-drawer", className)}
+      tabIndex={card ? -1 : undefined}
+      className={cn(
+        "fixed inset-auto m-0 rounded-md shadow-drawer",
+        card ? "border border-line bg-card text-left font-normal text-text outline-none" : "pointer-events-none bg-text text-card",
+        className,
+      )}
     >
       {children}
     </span>
@@ -157,26 +164,13 @@ export function Tip({ tip, children, focusable }: { tip: ReactNode; children: Re
   )
 }
 
-/**
- * Short value with the full rupiah in a tooltip. Screen readers get the full value.
- * With `parts`, the tooltip lists what the value is made of, one label and value per line.
- */
-export function Money({ value, full, parts, className }: { value: string; full: string; parts?: [string, string][]; className?: string }) {
-  const tip = parts ? (
-    <span className="grid grid-cols-[auto_auto] gap-x-4 gap-y-1 py-0.5 text-left">
-      {parts.map(([label, v]) => (
-        <Fragment key={label}>
-          <span>{label}:</span>
-          <span className="num text-right">{v}</span>
-        </Fragment>
-      ))}
-    </span>
-  ) : full
+/** Short value with the full rupiah in a tooltip. Screen readers get the full value. */
+export function Money({ value, full, className }: { value: string; full: string; className?: string }) {
   return (
     <span className={cn("num", className)}>
-      <Tip tip={tip}>
+      <Tip tip={full}>
         <span aria-hidden>{value}</span>
-        <span className="sr-only">{parts ? parts.map(([l, v]) => `${l}: ${v}`).join(", ") : full}</span>
+        <span className="sr-only">{full}</span>
       </Tip>
     </span>
   )
@@ -296,5 +290,62 @@ export function ScrollBox({ label, className, children }: { label: string; class
     <div role="region" aria-label={label} tabIndex={0} className={cn("table-scroll rounded-sm", className)}>
       {children}
     </div>
+  )
+}
+
+/**
+ * A number that opens a small card with its breakdown, placed under the number.
+ * Click toggles it. The X, Esc, a click outside or scrolling closes it, and focus goes back to the number.
+ * The dotted underline marks a number that has more detail, without a new colour.
+ */
+export function DetailPopover({ label, title, value, children }: { label: string; title: string; value: ReactNode; children: ReactNode }) {
+  const id = useId()
+  const anchor = useRef<HTMLButtonElement>(null)
+  const [open, setOpen] = useState(false)
+  const close = useCallback(() => setOpen(false), [])
+  useEffect(() => {
+    if (!open) return
+    document.getElementById(id)?.focus({ preventScroll: true })
+    const outside = (e: MouseEvent) => {
+      const t = e.target as Node
+      if (!anchor.current?.contains(t) && !document.getElementById(id)?.contains(t)) close()
+    }
+    // preventDefault keeps the Esc away from the reset-demo shortcut, which listens on window.
+    const esc = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return
+      e.preventDefault()
+      close()
+      anchor.current?.focus()
+    }
+    document.addEventListener("mousedown", outside)
+    document.addEventListener("keydown", esc)
+    return () => {
+      document.removeEventListener("mousedown", outside)
+      document.removeEventListener("keydown", esc)
+    }
+  }, [open, id, close])
+  return (
+    <>
+      <button
+        ref={anchor}
+        type="button"
+        aria-label={label}
+        aria-expanded={open}
+        aria-controls={id}
+        onClick={() => setOpen(!open)}
+        className="num cursor-pointer rounded-sm underline decoration-quiet decoration-dotted underline-offset-4 hover:decoration-text"
+      >
+        {value}
+      </button>
+      <Floating anchor={anchor} open={open} onClose={close} id={id} card className="w-80 max-w-[calc(100vw-1rem)] p-4 text-sm">
+        <div className="-mt-1 -mr-1 mb-2 flex items-center justify-between gap-2">
+          <p className="font-semibold">{title}</p>
+          <button type="button" aria-label="Tutup" onClick={() => { close(); anchor.current?.focus() }} className="hover-dim grid size-8 shrink-0 place-items-center rounded-md text-quiet">
+            <X className="size-4" aria-hidden />
+          </button>
+        </div>
+        {children}
+      </Floating>
+    </>
   )
 }
